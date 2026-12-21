@@ -1,5 +1,5 @@
-// 比對用的正規化：全半形統一（NFKC）、英文小寫、去掉空白與標點 / 書名號。
-// 三個站都是繁體，不做簡繁轉換。
+// Normalization for matching: NFKC (full-width → half-width), lower case, strip whitespace and punctuation.
+// All supported sites use Traditional Chinese, so there is no Simplified/Traditional conversion.
 const STRIP_RE = /[\s\p{P}\p{S}]/gu;
 
 /** @param {string} s */

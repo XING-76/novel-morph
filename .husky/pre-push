@@ -1,0 +1,4 @@
+# The full gate: the last stop before the work leaves the machine. Same steps as .github/workflows/ci.yml.
+echo '→ pre-push: lint / format:check / typecheck / build'
+npm run verify || exit 1
+echo '✓ pre-push passed'

@@ -12,7 +12,7 @@ import { sourceTable } from './code.js';
 /** @typedef {import('../tab-guard.js').TabGuard} TabGuard */
 
 /**
- * 把章節頁換成 repo 文件頁。
+ * Replace the chapter page with the repository file view.
  * @param {Chapter} data @param {Promise<TocItem[]>} toc @param {TabGuard} guard
  */
 export function renderPage(data, toc, guard) {
@@ -51,7 +51,7 @@ export function renderPage(data, toc, guard) {
         el('kbd', {}, 'K'),
         el('span', {}, ' to search'),
       ]),
-      el('button', { class: `${NS}-iconbtn`, title: '切換主題 (T)', onclick: toggleTheme }, icon('sun')),
+      el('button', { class: `${NS}-iconbtn`, title: 'Toggle theme (T)', onclick: toggleTheme }, icon('sun')),
       el('span', { class: `${NS}-avatar` }, 'D'),
     ]),
     // Repo tabs
@@ -144,7 +144,7 @@ export function renderPage(data, toc, guard) {
         el(
           'footer',
           { class: `${NS}-foot ${NS}-muted` },
-          `← / → 上下篇 · Esc 切換 Preview / Code · T 主題 · C 混淆密度（目前：${DENSITY_LABEL[settings.density]}）· / 搜尋檔案 · Ctrl+K 搜尋書籍 · Alt+Shift+B 原始頁面`,
+          `← / → prev / next · Esc Preview / Code · T theme · C block density (${DENSITY_LABEL[settings.density]}) · / go to file · Ctrl+K search books · Alt+Shift+B original page`,
         ),
       ]),
     ]),
@@ -175,7 +175,7 @@ export function renderPage(data, toc, guard) {
 
 /**
  * @param {HTMLElement} tree @param {TocItem[]} list @param {number} seed
- * @param {number | null} curIndex 已知目前章節在目錄的位置時直接用，否則比對網址路徑
+ * @param {number | null} curIndex Position of the current chapter in the TOC when known; otherwise matched by URL path
  */
 function renderTree(tree, list, seed, curIndex) {
   const cur = curIndex ?? list.findIndex((c) => new URL(c.url).pathname === location.pathname);
@@ -188,7 +188,7 @@ function renderTree(tree, list, seed, curIndex) {
     );
   });
   tree.replaceChildren(...items);
-  // 只捲動側欄本身；scrollIntoView 會連帶捲動整頁，把頂部 header 捲走
+  // Scroll only the sidebar; scrollIntoView would also scroll the page and push the header away
   const cur$ = tree.querySelector(`.${NS}-cur`);
   const side = tree.closest(`.${NS}-side`);
   if (cur$ instanceof HTMLElement && side instanceof HTMLElement) {
