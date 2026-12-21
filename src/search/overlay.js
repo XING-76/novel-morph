@@ -1,0 +1,299 @@
+import { NS } from '../core.js';
+import { el, icon } from '../util.js';
+import { SITES } from '../sites/index.js';
+import { getText } from '../net.js';
+import { searchAll, siteCount } from './search.js';
+
+/** @typedef {import('./search.js').Group} Group */
+/** @typedef {import('./search.js').SearchState} SearchState */
+
+const ID = `${NS}-sq`;
+const MAX_GROUPS = 100;
+const DEBOUNCE_MS = 700;
+const LABEL = Object.fromEntries(SITES.map((s) => [s.id, s.label]));
+
+/** @type {{ filter: string, state: SearchState | null, sel: number, query: string, seq: number }} */
+const view = { filter: 'all', state: null, sel: 0, query: '', seq: 0 };
+
+/** @type {{ root: HTMLElement, input: HTMLInputElement, chips: HTMLElement, status: HTMLElement, list: HTMLElement } | null} */
+let ui = null;
+
+export const isSearchOpen = () => !!ui && !ui.root.hidden;
+
+/** 任何頁面都能用 Ctrl+K（Mac 為 ⌘K）叫出 / 關閉搜尋 */
+export function installSearchHotkey() {
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isSearchOpen()) closeSearch();
+        else openSearch();
+      } else if (e.key === 'Escape' && isSearchOpen()) {
+        // 搜尋開著時 Esc 只關搜尋，不觸發老闆鍵
+        e.preventDefault();
+        e.stopPropagation();
+        closeSearch();
+      }
+    },
+    true,
+  );
+}
+
+export function openSearch() {
+  if (!ui) ui = build();
+  if (!ui.root.isConnected) (document.body || document.documentElement).append(ui.root);
+  ui.root.hidden = false;
+  ui.input.focus();
+  ui.input.select();
+}
+
+export function closeSearch() {
+  if (!ui) return;
+  ui.root.hidden = true;
+  ui.input.blur();
+}
+
+function build() {
+  const input = /** @type {HTMLInputElement} */ (
+    el('input', {
+      class: `${NS}-sq-input`,
+      type: 'search',
+      placeholder: 'Search books across sources…',
+      'aria-label': 'Search books',
+      autocomplete: 'off',
+    })
+  );
+  const chips = el('div', { class: `${NS}-sq-chips` });
+  const status = el('div', { class: `${NS}-sq-status` });
+  const list = el('ul', { class: `${NS}-sq-list`, role: 'listbox' });
+  const root = el('div', { id: ID, hidden: '' }, [
+    el('div', { class: `${NS}-sq-backdrop`, onclick: closeSearch }),
+    el('div', { class: `${NS}-sq-panel`, role: 'dialog', 'aria-label': 'Search' }, [
+      el('div', { class: `${NS}-sq-bar` }, [icon('search'), input, el('kbd', {}, 'Esc')]),
+      chips,
+      status,
+      list,
+      el('div', { class: `${NS}-sq-foot` }, '↑ ↓ 選擇 · Enter 開啟第一個來源 · Ctrl+Enter 新分頁 · Esc 關閉'),
+    ]),
+  ]);
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  input.addEventListener('input', (e) => {
+    clearTimeout(timer);
+    if (/** @type {InputEvent} */ (e).isComposing) return; // 注音 / 拼音組字中不送出
+    timer = setTimeout(() => run(input.value), DEBOUNCE_MS);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(timer);
+      if (normalizeQuery(input.value) !== view.query) run(input.value);
+      else openSelected(e.ctrlKey || e.metaKey);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveSel(e.key === 'ArrowDown' ? 1 : -1);
+    }
+  });
+
+  ui = { root, input, chips, status, list };
+  renderChips();
+  renderStatus();
+  return ui;
+}
+
+/** @param {string} s */
+const normalizeQuery = (s) => s.trim();
+
+/** @param {string} raw */
+function run(raw) {
+  const query = normalizeQuery(raw);
+  if (query === view.query) return;
+  view.query = query;
+  view.sel = 0;
+  const seq = ++view.seq;
+  if (!query) {
+    view.state = null;
+    render();
+    return;
+  }
+  void searchAll(query, (state) => {
+    if (seq !== view.seq) return; // 已經有更新的查詢
+    view.state = state;
+    render();
+  });
+}
+
+function render() {
+  renderChips();
+  renderStatus();
+  renderList();
+}
+
+/** @returns {Group[]} */
+function visibleGroups() {
+  const groups = view.state?.groups || [];
+  const f = view.filter;
+  const out =
+    f === 'all'
+      ? groups
+      : f === 'multi'
+        ? groups.filter((g) => siteCount(g) > 1)
+        : groups.filter((g) => g.sources.some((s) => s.site === f));
+  return out.slice(0, MAX_GROUPS);
+}
+
+function renderChips() {
+  if (!ui) return;
+  const groups = view.state?.groups || [];
+  /** @type {Array<[string, string, number]>} */
+  const defs = [
+    ['all', 'All', groups.length],
+    ['multi', 'Multiple sources', groups.filter((g) => siteCount(g) > 1).length],
+    ...SITES.map(
+      (s) =>
+        /** @type {[string, string, number]} */ ([
+          s.id,
+          s.label,
+          groups.filter((g) => g.sources.some((x) => x.site === s.id)).length,
+        ]),
+    ),
+  ];
+  ui.chips.replaceChildren(
+    ...defs.map(([id, label, n]) =>
+      el(
+        'button',
+        {
+          type: 'button',
+          class: `${NS}-sq-chip${view.filter === id ? ` ${NS}-sq-chip-on` : ''}`,
+          onclick: () => {
+            view.filter = id;
+            view.sel = 0;
+            render();
+            ui?.input.focus();
+          },
+        },
+        [label, el('span', { class: `${NS}-counter` }, String(n))],
+      ),
+    ),
+  );
+}
+
+function renderStatus() {
+  if (!ui) return;
+  const st = view.state?.status;
+  if (!st) {
+    ui.status.replaceChildren(el('span', { class: `${NS}-muted` }, '輸入書名或作者，Enter 搜尋所有來源'));
+    return;
+  }
+  ui.status.replaceChildren(
+    ...SITES.map((s) => {
+      const x = st[s.id];
+      const text =
+        x.state === 'loading'
+          ? `${s.label} …`
+          : x.state === 'ok'
+            ? `${s.label} ✓ ${x.count}`
+            : `${s.label} ✗ ${x.error}`;
+      return el('span', { class: `${NS}-sq-st ${NS}-sq-st-${x.state}`, title: x.error || '' }, text);
+    }),
+  );
+}
+
+function renderList() {
+  if (!ui) return;
+  const groups = visibleGroups();
+  if (!groups.length) {
+    const loading = view.state && Object.values(view.state.status).some((s) => s.state === 'loading');
+    ui.list.replaceChildren(
+      view.query ? el('li', { class: `${NS}-sq-empty` }, loading ? 'Searching…' : 'No results') : '',
+    );
+    return;
+  }
+  view.sel = Math.min(view.sel, groups.length - 1);
+  ui.list.replaceChildren(
+    ...groups.map((g, i) => {
+      // 「N 個來源」算資源數（同站重複上傳也算一個可選來源）；跨站才標成多來源
+      const multi = siteCount(g) > 1;
+      /** @type {Record<string, number>} */
+      const seen = {};
+      return el('li', { class: `${NS}-sq-item${i === view.sel ? ` ${NS}-sq-sel` : ''}`, role: 'option' }, [
+        el('div', { class: `${NS}-sq-row` }, [
+          icon('book'),
+          el('span', { class: `${NS}-strong` }, g.title),
+          g.author ? el('span', { class: `${NS}-muted` }, ` · ${g.author}`) : null,
+          el('span', { class: `${NS}-grow` }),
+          g.uncertain
+            ? el('span', { class: `${NS}-sq-warn`, title: '只有書名相同，作者資料不完整' }, '可能相同')
+            : null,
+          el('span', { class: `${NS}-sq-count${multi ? ` ${NS}-sq-count-multi` : ''}` }, `${g.sources.length} 個來源`),
+        ]),
+        el(
+          'div',
+          { class: `${NS}-sq-sources` },
+          g.sources.map((s) => {
+            const k = (seen[s.site] = (seen[s.site] || 0) + 1);
+            return el(
+              'a',
+              {
+                class: `${NS}-sq-src`,
+                href: s.url,
+                title: `${s.title}${s.author ? ` / ${s.author}` : ''}`,
+                onclick: (e) => {
+                  const me = /** @type {MouseEvent} */ (e);
+                  if (me.button !== 0 || me.shiftKey || me.altKey) return;
+                  me.preventDefault();
+                  void openSource(s, me.ctrlKey || me.metaKey);
+                },
+              },
+              [icon('branch'), ` ${LABEL[s.site] || s.site}${k > 1 ? ` #${k}` : ''}`],
+            );
+          }),
+        ),
+      ]);
+    }),
+  );
+  ui.list.querySelector(`.${NS}-sq-sel`)?.scrollIntoView({ block: 'nearest' });
+}
+
+/** @param {number} d */
+function moveSel(d) {
+  const n = visibleGroups().length;
+  if (!n) return;
+  view.sel = (view.sel + d + n) % n;
+  renderList();
+}
+
+/** @param {boolean} newTab */
+function openSelected(newTab) {
+  const g = visibleGroups()[view.sel];
+  if (!g) return;
+  // 優先開目前這個站的來源，其次依站別順序
+  const here = g.sources.find((s) => new URL(s.url).hostname === location.hostname);
+  void openSource(here || g.sources[0], newTab);
+}
+
+/**
+ * 直接開到第一章的章節頁（章節頁一載入就偽裝），不經過原站的書頁；找不到章節才退回書頁。
+ * @param {import('./search.js').Source} src @param {boolean} newTab
+ */
+async function openSource(src, newTab) {
+  const site = SITES.find((s) => s.id === src.site);
+  // 新分頁要在使用者操作當下開，否則會被擋；先開空白頁，拿到網址再導過去
+  const win = newTab ? window.open('', '_blank') : null;
+  if (ui) ui.status.replaceChildren(el('span', { class: `${NS}-muted` }, `Opening ${src.title}…`));
+  let url = src.url;
+  try {
+    url = (await site?.firstChapter(src.url, getText)) || src.url;
+  } catch {
+    // 退回書頁
+  }
+  if (win) {
+    win.opener = null;
+    win.location.href = url;
+    renderStatus();
+  } else location.href = url;
+}
