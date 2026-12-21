@@ -1,113 +1,135 @@
 # novel-morph
 
-把小說章節頁轉換成程式碼倉庫風格文件頁的 userscript：每一章變成 `docs/part-NN-<topic>.md`，目錄變成左側檔案樹，按一下老闆鍵就切換成 TypeScript 原始碼畫面。另外提供跨站搜尋，把不同網站上的同一本書合併在一起。
+[![CI](https://github.com/XING-76/novel-morph/actions/workflows/ci.yml/badge.svg)](https://github.com/XING-76/novel-morph/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/XING-76/novel-morph)](https://github.com/XING-76/novel-morph/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> 介面是從零自繪的通用倉庫風格（自製圖示，不使用任何第三方標誌）。
+**English** | [繁體中文](README.zh-TW.md)
 
-## 功能
+A userscript that morphs web-novel chapter pages into a code-repository style documentation page. Each chapter becomes `docs/part-NN-<topic>.md`, the chapter list becomes a file tree, and `Esc` flips the view to a TypeScript source file. A cross-site search finds the same book on every supported site and opens it straight in the morphed view.
 
-- **章節頁轉換**：正文排成 Markdown 文件，穿插程式碼、提示框、表格、終端機輸出、圖表等區塊（密度可調）；章節列表變成檔案樹，支援上下篇與檔案篩選。
-- **老闆鍵**：`Esc` 切換到一份完整的 TypeScript 原始碼畫面，不含任何小說文字。
-- **分頁偽裝**：從頁面載入一開始就替換分頁標題與 favicon，原標題不會閃出來。
-- **跨站搜尋**：`Ctrl+K` 同時搜尋所有支援的網站，同一本書合成一列並顯示來源數，點選直接進入第一章的轉換頁面。
-- **行為一致**：轉換畫面顯示時，原網站自己的滾輪翻頁、鍵盤快捷鍵等行為會被攔下，各網站操作方式相同。
+> The UI is a generic repository look-alike drawn from scratch: own icons, no third-party logos.
 
-支援網站：czbooks.net、hetubook.com、haodoo.net（線上閱讀頁）。
+## Features
 
-## 安裝（Chrome + Tampermonkey）
+- **Chapter → docs page** — the chapter text is laid out as a Markdown document with code blocks, callouts, tables, terminal output and charts mixed in (density adjustable); the table of contents becomes a file tree with prev / next navigation and a file filter.
+- **Code view** — `Esc` switches to a complete TypeScript source file that contains no novel text.
+- **Tab title & favicon** — replaced from the moment the page starts loading, so the original title never flashes.
+- **Cross-site search** — `Ctrl+K` searches every supported site at once, groups the same book into one row with its source count, and opens the first chapter directly.
+- **Consistent behavior** — while the morphed view is shown, the site's own wheel paging and keyboard shortcuts are blocked, so every site behaves the same.
+- **Auto update** — installs from GitHub Releases update themselves through Tampermonkey.
 
-1. 在 Chrome 線上應用程式商店安裝 **Tampermonkey**。
-2. 開 `chrome://extensions`：
-   - Chrome 138 以上：點 Tampermonkey 的「詳細資料」，開啟 **「允許使用者指令碼 (Allow User Scripts)」**。
-   - 較舊版本：打開右上角 **開發人員模式**。
-   - 沒做這步，腳本會裝好但完全不執行。
-3. 建置腳本（需要 Node.js 20 以上）：
+Supported sites: czbooks.net, hetubook.com, haodoo.net (online reader pages).
 
-   ```bash
-   npm ci
-   npm run build   # 產出 dist/novel-morph.user.js
-   ```
+## Installation
 
-   `src/` 是多個模組，不能直接安裝，請用 `dist/` 的建置結果。
+1. Install **[Tampermonkey](https://www.tampermonkey.net/)** in Chrome.
+2. Open `chrome://extensions`:
+   - Chrome 138+: open Tampermonkey's **Details** and turn on **Allow User Scripts**.
+   - Older versions: turn on **Developer mode** (top right).
+   - Without this step the script installs but never runs.
+3. Open the [latest release](https://github.com/XING-76/novel-morph/releases/latest) and click `novel-morph.user.js`; Tampermonkey shows an install page.
+4. Open any chapter page, e.g. `https://czbooks.net/n/<book>/<chapter>?chapterNumber=N`. A badge with `1` on the Tampermonkey icon means the script is active.
+5. The first cross-site search asks for permission to connect to the other sites (`GM_xmlhttpRequest` / `@connect`); allow it.
 
-4. 點瀏覽器右上角拼圖圖示 → Tampermonkey → **建立新腳本**（或 Dashboard 的 `+` 分頁）。
-5. 刪掉編輯器裡的預設內容，貼上整份 `dist/novel-morph.user.js`，按 `Ctrl+S` 存檔。
-6. 打開任一章節頁，例如 `https://czbooks.net/n/<book>/<chapter>?chapterNumber=N`。Tampermonkey 圖示出現數字 1 即代表已套用。
-7. 第一次跨站搜尋時，Tampermonkey 會詢問是否允許連到其他網站（`GM_xmlhttpRequest` / `@connect`），選允許。
+### Updates
 
-**更新**：Dashboard 點腳本名稱 → 全選貼上新版 → `Ctrl+S`。版本號（`@version`）較新時 Tampermonkey 才會視為更新。
+The script declares `@updateURL` / `@downloadURL`. Tampermonkey checks the tiny header-only `novel-morph.meta.js` on the latest release on its own schedule (Settings → Script Update → Check interval; daily by default, can be weekly or off) and downloads the full script only when the version is newer. You can also run **Check for updates** from the dashboard.
 
-## 快捷鍵
+## Usage
 
-| 鍵            | 作用                                                                    |
-| ------------- | ----------------------------------------------------------------------- |
-| `←` / `→`     | 上一章 / 下一章                                                         |
-| `Esc`         | 老闆鍵：切換 Preview（文章）/ Code（`lru.ts` 原始碼，不含任何小說文字） |
-| `T`           | 亮 / 暗主題                                                             |
-| `C`           | 混入區塊密度循環切換：關 / 低 / 中（預設）/ 高                          |
-| `/`           | 聚焦左側「Go to file」篩選                                              |
-| `Ctrl+K`      | 跨站搜尋書籍（支援網站的任何頁面都能用；Mac 為 `⌘K`）                   |
-| `Alt+Shift+B` | 切回原始網站（再按一次切回）                                            |
+| Key           | Action                                                                        |
+| ------------- | ----------------------------------------------------------------------------- |
+| `←` / `→`     | Previous / next chapter                                                       |
+| `Esc`         | Toggle Preview (chapter) / Code (`lru.ts`, no novel text)                     |
+| `T`           | Light / dark theme                                                            |
+| `C`           | Cycle filler block density: off / low / medium (default) / high               |
+| `/`           | Focus the "Go to file" filter                                                 |
+| `Ctrl+K`      | Cross-site book search (works on any page of a supported site; `⌘K` on macOS) |
+| `Alt+Shift+B` | Show the original site (press again to switch back)                           |
 
-設定存在各網站的 localStorage（`ndb:settings`），預設暗色主題。
+Settings are stored in each site's localStorage (`ndb:settings`); the default theme is dark.
 
-## 跨站搜尋
+### Cross-site search
 
-- 輸入書名或作者，同時查詢所有支援的網站。正規化（全半形、標點、空白）後書名相同且作者相同的視為同一本書，合成一列並標示「N 個來源」；只有書名相同、作者資料不完整的標「可能相同」。
-- 篩選：全部 / 多來源 / 依網站。`↑ ↓` 選擇、`Enter` 開啟（優先目前所在網站）、`Ctrl+Enter` 新分頁。
-- 點選結果會直接開到該書第一章的章節頁（一載入就是轉換後的畫面），找不到章節才退回書頁。
-- haodoo 沒有站內搜尋，改抓分類頁建立書目索引（快取 24 小時）；搜尋結果快取 10 分鐘。
+- Searches every supported site for a title or author. Results with the same normalized title (width, punctuation and whitespace ignored) and the same author are grouped as one book with an "N sources" count; same title with incomplete author data is marked "possible match".
+- Filter by all / multiple sources / site. `↑ ↓` to select, `Enter` to open (the current site's copy first), `Ctrl+Enter` for a new tab.
+- Opening a result goes straight to the book's first chapter, already morphed; it falls back to the book page only when no chapter can be found.
+- haodoo has no search of its own, so its category pages are indexed (cached for 24 hours). Search results are cached for 10 minutes.
 
-## 混入區塊
+### Filler blocks
 
-- 主題分「AI」與「一般軟體」兩類（RAG、Embedding、Agent、LoRA、KV Cache… / React、V8、Kubernetes…），依章節決定，標籤與插入的素材跟著主題走。
-- 正文順序完全不變；連續對話偶爾轉成條列、偶爾放進引用框。
-- 依密度每隔數段插入一個區塊：程式碼、提示框（Note / Tip / Warning…）、參數表、benchmark 表、終端機輸出、diff、待辦清單、流程圖、長條圖、可折疊 log，約一半帶 `###` 小標題。
-- 文首有 badge 列，文末有參考資料。
-- 同一章每次產生的結果固定（以書與章節為亂數種子）。
+- Each chapter gets a topic from either "AI" (RAG, embeddings, agents, LoRA, KV cache…) or "general software" (React, V8, Kubernetes…); tags and inserted material follow the topic.
+- Paragraph order never changes; runs of dialogue sometimes become a list or a blockquote.
+- Every few paragraphs (per density) one block is inserted: code, callout (Note / Tip / Warning…), options table, benchmark table, terminal output, diff, checklist, flow diagram, bar chart or a collapsible log, about half with a `###` heading.
+- A badge row at the top, references at the bottom.
+- The output for a chapter is deterministic (seeded by book and chapter).
 
-## 開發
+## Development
+
+Requires Node.js 22.24.0+, 24.24.0+ or 26.15.0+ — the December 2026 security releases (Node.js 20 is end-of-life). `.node-version` pins 24.24.0, and `engine-strict` makes `npm ci` refuse older versions.
 
 ```bash
 npm ci
 npm run verify   # oxlint → oxfmt --check → tsc (checkJs) → build
 ```
 
-| Script                    | 說明                                                                                |
-| ------------------------- | ----------------------------------------------------------------------------------- |
-| `lint`                    | oxlint（warning 也視為失敗）                                                        |
-| `format` / `format:check` | oxfmt                                                                               |
-| `typecheck`               | `tsc` 以 JSDoc 型別檢查 `src/`（不輸出）                                            |
-| `build`                   | rolldown 打包 `src/main.js` 成單檔，header 依 `package.json` 版本產生後輸出 `dist/` |
-| `verify`                  | 依序執行以上四步                                                                    |
+The build writes `dist/novel-morph.user.js` (install it in Tampermonkey to try local changes) and `dist/novel-morph.meta.js`.
 
-### 專案結構
+| Script                    | Description                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| `lint`                    | oxlint (warnings fail)                                                                  |
+| `format` / `format:check` | oxfmt                                                                                   |
+| `typecheck`               | `tsc` checks `src/` through JSDoc (no emit)                                             |
+| `build`                   | Bundle `src/main.js` with rolldown and prepend the header generated from `package.json` |
+| `verify`                  | All of the above, in order                                                              |
+| `changeset`               | Add a user-facing change note (see [Releasing](#releasing))                             |
+
+Git hooks (husky, installed by `npm ci`): **pre-commit** checks formatting and lint on staged files; **commit-msg** enforces `<type>: <summary>` (type is `feat|fix|refactor|perf|chore|docs`, no scope, no trailers, English only); **pre-push** runs `npm run verify`, the same as CI.
+
+### Project structure
 
 ```
+.github/workflows/
+  ci.yml           checks and builds on push / PR to main
+  release.yml      release PR and GitHub Release
+.changeset/        pending change notes
 scripts/
-  build.mjs        rolldown 打包 + 產生 userscript header
-  header.mjs       @match / @connect / @grant 等 metadata（新增網站要改這裡）
+  build.mjs        rolldown bundle; writes .user.js and the header-only .meta.js
+  header.mjs       userscript metadata (@match / @connect / @grant…)
 src/
-  main.js          啟動：判斷網站與章節頁、接管分頁、渲染
-  sites/           每個網站一個 adapter：判斷章節頁、解析正文 / 目錄、搜尋、找第一章
-  render/          文件頁、Markdown 混入區塊、程式碼上色
-  search/          跨站搜尋、同書分組、搜尋浮層
-  fake/            偽裝用的主題、程式碼、表格等素材
-  shield.js        攔下原網站的捲動 / 滾輪 / 鍵盤事件
-  tab-guard.js     分頁標題與 favicon 接管
-  style.js         樣式
+  main.js          boot: detect site and chapter page, take over the tab, render
+  sites/           one adapter per site: chapter detection, text / TOC parsing, search, first chapter
+  render/          docs page, Markdown filler blocks, syntax highlighting
+  search/          cross-site search, grouping, search overlay
+  fake/            topics, code, tables and other filler material
+  shield.js        keeps the site's scroll / wheel / key handlers out while morphed
+  tab-guard.js     tab title and favicon takeover
+  style.js         styles
 ```
 
-新增網站：在 `src/sites/` 加一個 adapter（介面見 `src/types.d.ts` 的 `SiteAdapter`），登記到 `src/sites/index.js`，並在 `scripts/header.mjs` 加上 `@match` / `@connect`。
+### Adding a site
 
-### 網站選擇器（改版時檢查這裡）
+1. Add an adapter in `src/sites/` implementing `SiteAdapter` (see `src/types.d.ts`).
+2. Register it in `src/sites/index.js`.
+3. Add its `@match` / `@connect` entries in `scripts/header.mjs`.
 
-| 網站     | 章節頁                           | 正文                                                       | 目錄                                | 搜尋                         |
-| -------- | -------------------------------- | ---------------------------------------------------------- | ----------------------------------- | ---------------------------- |
-| czbooks  | `/n/<book>/<ch>?chapterNumber=N` | `.chapter-detail .content`                                 | `/n/<book>` 的 `#chapter-list a`    | `/s/<keyword>`               |
-| hetubook | `/book[2]/<id>/<ch>.html`        | `#content > div`（等站上腳本重排段落；略過隱藏浮水印元素） | `index.html` 的 `#dir dd a`         | `/search/?keyword=`          |
-| haodoo   | `/?M=u&P=<code>:<N>&L=<module>`  | `#SourceText`（直排標點轉回橫排）                          | `:0` 頁的 `#SourceText`（一行一章） | 分類頁 `/?M=hd&P=<category>` |
+Selectors used today (check these when a site changes its layout):
+
+| Site     | Chapter page                     | Text                                                              | TOC                                  | Search                               |
+| -------- | -------------------------------- | ----------------------------------------------------------------- | ------------------------------------ | ------------------------------------ |
+| czbooks  | `/n/<book>/<ch>?chapterNumber=N` | `.chapter-detail .content`                                        | `#chapter-list a` on `/n/<book>`     | `/s/<keyword>`                       |
+| hetubook | `/book[2]/<id>/<ch>.html`        | `#content > div` (after the site reorders it; watermarks skipped) | `#dir dd a` on `index.html`          | `/search/?keyword=`                  |
+| haodoo   | `/?M=u&P=<code>:<N>&L=<module>`  | `#SourceText` (vertical punctuation converted)                    | `#SourceText` on `:0` (one per line) | category pages `/?M=hd&P=<category>` |
+
+### Releasing
+
+1. For changes users should know about, run `npx changeset` in the PR, pick patch / minor / major and describe the change in a sentence or two.
+2. After merging into `main`, the Release workflow opens a "release new version" PR that writes the changesets into `CHANGELOG.md` and bumps `package.json` (the build carries it into `@version`).
+3. Merging that PR creates a GitHub Release (tag `vX.Y.Z`) with `novel-morph.user.js` and `novel-morph.meta.js`; installed copies pick it up automatically.
+
+See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## License
 
-MIT © XING，見 [LICENSE](LICENSE)。
+[MIT](LICENSE) © XING
