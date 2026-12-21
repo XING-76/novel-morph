@@ -146,6 +146,10 @@ Selectors used today (check these when a site changes its layout):
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
+## Disclaimer
+
+novel-morph only changes how a page that is already open in your own browser is displayed. It does not download, store or redistribute any content, and the project is not affiliated with any of the supported sites. You are responsible for following the terms of the sites you visit.
+
 ## License
 
 [MIT](LICENSE) © XING
