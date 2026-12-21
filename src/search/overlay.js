@@ -20,7 +20,7 @@ let ui = null;
 
 export const isSearchOpen = () => !!ui && !ui.root.hidden;
 
-/** 任何頁面都能用 Ctrl+K（Mac 為 ⌘K）叫出 / 關閉搜尋 */
+/** Ctrl+K (⌘K on macOS) opens / closes the search on any page */
 export function installSearchHotkey() {
   window.addEventListener(
     'keydown',
@@ -31,7 +31,7 @@ export function installSearchHotkey() {
         if (isSearchOpen()) closeSearch();
         else openSearch();
       } else if (e.key === 'Escape' && isSearchOpen()) {
-        // 搜尋開著時 Esc 只關搜尋，不觸發老闆鍵
+        // With the search open, Esc only closes it and does not toggle the code view
         e.preventDefault();
         e.stopPropagation();
         closeSearch();
@@ -75,7 +75,7 @@ function build() {
       chips,
       status,
       list,
-      el('div', { class: `${NS}-sq-foot` }, '↑ ↓ 選擇 · Enter 開啟第一個來源 · Ctrl+Enter 新分頁 · Esc 關閉'),
+      el('div', { class: `${NS}-sq-foot` }, '↑ ↓ select · Enter open · Ctrl+Enter new tab · Esc close'),
     ]),
   ]);
 
@@ -83,7 +83,7 @@ function build() {
   let timer;
   input.addEventListener('input', (e) => {
     clearTimeout(timer);
-    if (/** @type {InputEvent} */ (e).isComposing) return; // 注音 / 拼音組字中不送出
+    if (/** @type {InputEvent} */ (e).isComposing) return; // still composing with an IME
     timer = setTimeout(() => run(input.value), DEBOUNCE_MS);
   });
   input.addEventListener('keydown', (e) => {
@@ -121,7 +121,7 @@ function run(raw) {
     return;
   }
   void searchAll(query, (state) => {
-    if (seq !== view.seq) return; // 已經有更新的查詢
+    if (seq !== view.seq) return; // a newer query has started
     view.state = state;
     render();
   });
@@ -186,7 +186,9 @@ function renderStatus() {
   if (!ui) return;
   const st = view.state?.status;
   if (!st) {
-    ui.status.replaceChildren(el('span', { class: `${NS}-muted` }, '輸入書名或作者，Enter 搜尋所有來源'));
+    ui.status.replaceChildren(
+      el('span', { class: `${NS}-muted` }, 'Type a title or author, then Enter to search all sources'),
+    );
     return;
   }
   ui.status.replaceChildren(
@@ -216,7 +218,8 @@ function renderList() {
   view.sel = Math.min(view.sel, groups.length - 1);
   ui.list.replaceChildren(
     ...groups.map((g, i) => {
-      // 「N 個來源」算資源數（同站重複上傳也算一個可選來源）；跨站才標成多來源
+      // "N sources" counts every copy (a duplicate upload on the same site is still a choice);
+      // only copies on different sites mark the book as multi-source
       const multi = siteCount(g) > 1;
       /** @type {Record<string, number>} */
       const seen = {};
@@ -227,9 +230,17 @@ function renderList() {
           g.author ? el('span', { class: `${NS}-muted` }, ` · ${g.author}`) : null,
           el('span', { class: `${NS}-grow` }),
           g.uncertain
-            ? el('span', { class: `${NS}-sq-warn`, title: '只有書名相同，作者資料不完整' }, '可能相同')
+            ? el(
+                'span',
+                { class: `${NS}-sq-warn`, title: 'Same title, but author data is incomplete' },
+                'possible match',
+              )
             : null,
-          el('span', { class: `${NS}-sq-count${multi ? ` ${NS}-sq-count-multi` : ''}` }, `${g.sources.length} 個來源`),
+          el(
+            'span',
+            { class: `${NS}-sq-count${multi ? ` ${NS}-sq-count-multi` : ''}` },
+            `${g.sources.length} ${g.sources.length === 1 ? 'source' : 'sources'}`,
+          ),
         ]),
         el(
           'div',
@@ -271,25 +282,26 @@ function moveSel(d) {
 function openSelected(newTab) {
   const g = visibleGroups()[view.sel];
   if (!g) return;
-  // 優先開目前這個站的來源，其次依站別順序
+  // Prefer the copy on the current site, then site order
   const here = g.sources.find((s) => new URL(s.url).hostname === location.hostname);
   void openSource(here || g.sources[0], newTab);
 }
 
 /**
- * 直接開到第一章的章節頁（章節頁一載入就偽裝），不經過原站的書頁；找不到章節才退回書頁。
+ * Go straight to the first chapter (morphed as soon as it loads) instead of the site's book page;
+ * fall back to the book page only when no chapter is found.
  * @param {import('./search.js').Source} src @param {boolean} newTab
  */
 async function openSource(src, newTab) {
   const site = SITES.find((s) => s.id === src.site);
-  // 新分頁要在使用者操作當下開，否則會被擋；先開空白頁，拿到網址再導過去
+  // A new tab must open during the user gesture or it gets blocked: open a blank tab now, navigate it later
   const win = newTab ? window.open('', '_blank') : null;
   if (ui) ui.status.replaceChildren(el('span', { class: `${NS}-muted` }, `Opening ${src.title}…`));
   let url = src.url;
   try {
     url = (await site?.firstChapter(src.url, getText)) || src.url;
   } catch {
-    // 退回書頁
+    // fall back to the book page
   }
   if (win) {
     win.opener = null;

@@ -1,4 +1,4 @@
-// Tampermonkey 提供的 API（只宣告用到的部分）
+// Tampermonkey APIs (only the parts this script uses)
 interface GMResponse {
   status: number;
   responseText: string;

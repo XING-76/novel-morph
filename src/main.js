@@ -39,13 +39,13 @@ function onDomReady(fn) {
 
 /** @param {SiteAdapter} site @param {URL} url */
 function bootChapter(site, url) {
-  // document-start：先藏原頁、接管分頁標題 / icon，原標題不會閃出來
+  // document-start: hide the original page and take over the tab title / icon so the original title never flashes
   html.classList.toggle(`${NS}-on`, settings.enabled);
   const indexUrl = site.indexUrl(url);
   const guess = site.chapterNumber(url, cachedToc(indexUrl)) ?? 0;
   const guard = createTabGuard(tabTitle(indexUrl, guess));
   const toc = loadToc(site, indexUrl);
-  toc.catch(() => {}); // 失敗時由檔案樹顯示錯誤
+  toc.catch(() => {}); // the file tree reports the failure
 
   const giveUp = () => {
     html.classList.remove(`${NS}-on`);
@@ -72,7 +72,7 @@ function bootChapter(site, url) {
 html.dataset.ndbTheme = settings.theme;
 injectStyle();
 installSearchHotkey();
-installShield(); // 要在 installSearchHotkey 之後：Ctrl+K 先處理，再擋給原站
+installShield(); // after installSearchHotkey: Ctrl+K is handled first, then events are kept from the site
 
 const url = new URL(location.href);
 const site = siteOf(url);

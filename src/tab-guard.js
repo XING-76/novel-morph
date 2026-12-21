@@ -1,8 +1,8 @@
 import { settings } from './core.js';
 
 /**
- * 接管分頁標題與 favicon。document-start 就啟動，網站之後寫回的 <title> / icon 都會被立刻換掉；
- * 停用偽裝時把網站原本的標題與 icon 還回去。
+ * Take over the tab title and favicon. Starts at document-start; any <title> / icon the site writes later is
+ * replaced at once. When the morph is turned off, the site's own title and icon are restored.
  * @param {string} initialTitle
  */
 export function createTabGuard(initialTitle) {
@@ -28,7 +28,7 @@ export function createTabGuard(initialTitle) {
       const cur = document.title;
       if (cur !== wanted) {
         if (cur) siteTitle = cur;
-        document.title = wanted; // <head> 尚未解析時無效，等 observer 下次觸發再補
+        document.title = wanted; // no effect before <head> is parsed; the next observer call retries
       }
     } else {
       ourIcon.remove();
@@ -37,7 +37,8 @@ export function createTabGuard(initialTitle) {
     }
   };
 
-  // 解析期間 <head> 還沒出現，先看整份文件；DOM 建好後只看 <head>，避免廣告等 body 變動頻繁觸發
+  // While parsing, <head> may not exist yet, so watch the whole document; once the DOM is ready watch only
+  // <head>, so frequent body changes such as ads do not trigger it
   const mo = new MutationObserver(sync);
   mo.observe(document, { childList: true, subtree: true, characterData: true });
   document.addEventListener(
@@ -58,7 +59,7 @@ export function createTabGuard(initialTitle) {
       sync();
     },
     sync,
-    /** 非章節頁：完全放手 */
+    /** Not a chapter page: let go completely */
     stop() {
       active = false;
       mo.disconnect();

@@ -1,5 +1,5 @@
 /** @typedef {'ai' | 'sw'} Domain */
-/** @type {Array<[string, string, Domain]>} [中文主題, slug, 領域] */
+/** @type {Array<[string, string, Domain]>} [topic, slug, domain] */
 export const TOPICS = [
   ['RAG 檢索增強生成', 'rag-pipeline', 'ai'],
   ['React 渲染機制', 'react-rendering', 'sw'],
@@ -46,7 +46,7 @@ export const COMMIT_MSGS = [
   'docs: add eval results',
 ];
 
-/** @type {Record<Domain, Array<[string, string]>>} [語言, 程式碼] */
+/** @type {Record<Domain, Array<[string, string]>>} [language, code] */
 export const SNIPPETS = {
   ai: [
     [
@@ -107,8 +107,9 @@ export const SNIPPETS = {
   ],
 };
 
-// 非程式碼的混淆區塊素材（提示框、表格、終端機、diff、清單、流程圖、圖表、log）
-/** @type {Record<Domain, Array<[string, string]>>} [類型, 內文] */
+// Filler material other than code (callouts, tables, terminal, diff, checklist, flow, chart, log).
+// The article content stays in Chinese so it blends with the chapter text.
+/** @type {Record<Domain, Array<[string, string]>>} [kind, text] */
 export const CALLOUTS = {
   ai: [
     ['NOTE', 'chunk 太小會切斷語意，太大則稀釋相關度；先從 512 tokens、overlap 64 開始調。'],
@@ -218,7 +219,7 @@ export const LOGS = {
 export const SUBHEADS = ['範例', '設定說明', '效能比較', '注意事項', '實測結果', '架構概覽', '常見問題', 'Checklist'];
 export const SECTION_NAMES = ['背景', '原理', '實作', '分析', '小結'];
 
-// 老闆鍵畫面：一份完整的 TypeScript 檔，不含任何小說文字
+// Code view (Esc): a complete TypeScript file with no novel text in it
 export const BOSS_SOURCE = `import { EventEmitter } from 'node:events';
 
 export interface CacheOptions {

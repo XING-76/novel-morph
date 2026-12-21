@@ -8,11 +8,11 @@ export const STORE_KEY = `${NS}:settings`;
 export const settings = {
   enabled: true,
   theme: 'dark',
-  density: 2, // 0 關 / 1 低 / 2 中 / 3 高
+  density: 2, // 0 off / 1 low / 2 medium / 3 high
   ...safeJSON(localStorage.getItem(STORE_KEY)),
 };
-// 舊版設定 codeBlocks:false 對應到「關」
+// Legacy setting: codeBlocks:false maps to "off"
 if (settings.codeBlocks === false && settings.density === 2) settings.density = 0;
 delete settings.codeBlocks;
-export const DENSITY_LABEL = ['關', '低', '中', '高'];
+export const DENSITY_LABEL = ['off', 'low', 'medium', 'high'];
 export const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(settings));
