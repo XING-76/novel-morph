@@ -1,0 +1,57 @@
+# Same checks as .husky/pre-push: lint → format → typecheck → build.
+# The whole run takes under a minute, so one job and no dist cache.
+# There are no runtime dependencies (everything is a devDependency), so no npm audit.
+# The built userscript is uploaded as an artifact, so a PR can be installed and tried directly.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to the same ref makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload userscript
+        uses: actions/upload-artifact@v7
+        with:
+          name: novel-morph-userscript
+          path: dist/
+          if-no-files-found: error

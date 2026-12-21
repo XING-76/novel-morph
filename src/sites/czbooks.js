@@ -16,7 +16,7 @@ export const czbooks = {
   // /n/<book>/<chapter>
   isChapter: (url) => /^\/n\/[^/]+\/[^/]+/.test(url.pathname),
 
-  // 書的目錄頁 /n/<book>
+  // The book's TOC page /n/<book>
   indexUrl: (url) => new URL(url.pathname.split('/').slice(0, 3).join('/'), url.origin).href,
 
   chapterNumber: (url) => Number(url.searchParams.get('chapterNumber') ?? 0) || 0,

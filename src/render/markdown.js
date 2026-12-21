@@ -20,8 +20,9 @@ import {
 /** @typedef {ReturnType<typeof import('../fake/meta.js').fakeMeta>} FakeMeta */
 
 /**
- * 把章節正文編排成技術文件：正文順序不變，但對話串偶爾轉為條列、偶爾放進引用框，
- * 並依密度每隔幾段插入一個混淆區塊（程式碼、提示框、表格、終端機、diff、清單、流程圖、圖表、log）。
+ * Lay out the chapter as a technical document. Paragraph order never changes, but runs of dialogue sometimes
+ * become a list or a blockquote, and every few paragraphs (per density) a filler block is inserted
+ * (code, callout, table, terminal, diff, checklist, flow, chart, log).
  * @param {Chapter} data @param {FakeMeta} meta
  */
 export function renderMarkdown(data, meta) {
@@ -33,7 +34,7 @@ export function renderMarkdown(data, meta) {
 
   const baseGap = [Infinity, 7, 4, 2][density] ?? 4;
   const nextGap = () => baseGap + Math.floor(r() * (baseGap / 2 + 1));
-  let gap = Math.ceil(nextGap() / 2); // 第一個區塊提早出現，首屏就看得到
+  let gap = Math.ceil(nextGap() / 2); // the first block comes early so it shows above the fold
   let since = 0;
   /** @type {string} */
   let lastKind = '';
@@ -50,13 +51,13 @@ export function renderMarkdown(data, meta) {
 
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
-    const num = line.normalize('NFKC'); // 小節編號可能是全形數字
+    const num = line.normalize('NFKC'); // section numbers may be full-width digits
     if (/^\d{1,3}$/.test(num)) {
       md.append(el('h2', {}, `${num}. ${SECTION_NAMES[Number(num) % SECTION_NAMES.length]}`));
       i++;
       continue;
     }
-    // 連續對話（3–6 句）偶爾轉成條列
+    // a run of dialogue (3–6 lines) sometimes becomes a list
     if (density > 0 && isDialogue(line)) {
       let j = i;
       while (j < lines.length && j - i < 6 && isDialogue(lines[j])) j++;
@@ -88,7 +89,7 @@ export function renderMarkdown(data, meta) {
 /** @param {string} line */
 export const isDialogue = (line) => /^[「『“"]/.test(line);
 
-/** @param {FakeMeta} meta 模擬 front matter 被渲染成表格 */
+/** @param {FakeMeta} meta Mimics front matter rendered as a table */
 export function frontMatter(meta) {
   return el('table', {}, [
     el(
@@ -127,7 +128,7 @@ export function badges(r) {
 }
 
 /**
- * 依權重挑一種混淆區塊（避免連續同類），約一半會帶 ### 小標題。
+ * Pick a filler block by weight (never the same kind twice in a row); about half get a ### heading.
  * @param {() => number} r @param {Domain} domain @param {string} last
  * @returns {[string, Node[]]}
  */
@@ -171,7 +172,7 @@ export function callout(kind, text) {
   ]);
 }
 
-/** 把英數識別字（如 max_tokens、512、Promise.all）包成 inline code @param {string} text */
+/** Wrap identifiers and numbers (max_tokens, 512, Promise.all) in inline code @param {string} text */
 export function inlineCode(text) {
   const frag = document.createDocumentFragment();
   let last = 0;

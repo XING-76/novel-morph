@@ -1,8 +1,8 @@
 const TIMEOUT_MS = 12000;
 
 /**
- * 取得網頁 HTML。同網域用 fetch（帶 cookie）；跨網域走 Tampermonkey 的 GM_xmlhttpRequest，
- * 不受 CORS 限制（需在 header 宣告 @grant 與 @connect）。
+ * Fetch a page's HTML. Same-origin requests use fetch (with cookies); cross-origin requests go through
+ * Tampermonkey's GM_xmlhttpRequest, which is not subject to CORS (needs @grant and @connect in the header).
  * @param {string} url
  * @returns {Promise<string>}
  */

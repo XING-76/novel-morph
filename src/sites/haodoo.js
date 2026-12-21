@@ -7,13 +7,13 @@ import { linesOf, absUrl, toHorizontal } from './common.js';
 /** @typedef {import('../types.js').SearchHit} SearchHit */
 
 const ORIGIN = 'https://haodoo.net';
-// 站上沒有自己的搜尋（用外部搜尋引擎），改抓分類頁建書目索引
+// The site has no search of its own (it embeds an external engine), so build a catalog from the category pages
 const CATEGORIES = ['100', 'wisdom', 'history', 'martial', 'mystery', 'romance', 'scifi', 'fiction'];
 const CATALOG_KEY = 'ndb:haodoo-catalog';
 const CATALOG_TTL = 24 * 3600 * 1000;
 
 /**
- * 線上閱讀頁：/?M=u&P=<書碼>:<N>&L=<模組>，N=0 是目錄、1 起是各章
+ * Reader page: /?M=u&P=<code>:<N>&L=<module>; N=0 is the TOC, chapters start at 1
  * @param {URL} url
  */
 function readerParams(url) {
@@ -41,7 +41,7 @@ export const haodoo = {
     return p ? readerUrl(p, 0) : url.href;
   },
 
-  // 檔案樹以目錄位置（從 0 起）編號，第 N 章 = 位置 N-1
+  // The file tree numbers by TOC position (from 0): chapter N is position N-1
   chapterNumber: (url) => {
     const p = readerParams(url);
     return p ? p.n - 1 : null;
@@ -89,7 +89,7 @@ async function loadCatalog(get) {
   for (const page of pages) {
     if (page.status !== 'fulfilled') continue;
     for (const list of parseHTML(page.value).querySelectorAll('.booklist')) {
-      // 作者 <font> 與書名 <a> 交錯排列：作者套用到後面每一本，直到下一個作者
+      // Author <font> and title <a> alternate: an author applies to every title after it until the next author
       let author = '';
       for (const node of list.childNodes) {
         if (node.nodeName === 'FONT') author = (node.textContent || '').trim();
@@ -108,7 +108,7 @@ async function loadCatalog(get) {
     try {
       localStorage.setItem(CATALOG_KEY, JSON.stringify({ t: Date.now(), items }));
     } catch {
-      // 容量不足就不快取，下次重抓
+      // out of quota: skip the cache and refetch next time
     }
   }
   return items;
