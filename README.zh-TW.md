@@ -142,6 +142,10 @@ src/
 | hetubook | `/book[2]/<id>/<ch>.html`        | `#content > div`（等站上腳本重排段落；略過隱藏浮水印元素） | `index.html` 的 `#dir dd a`         | `/search/?keyword=`          |
 | haodoo   | `/?M=u&P=<code>:<N>&L=<module>`  | `#SourceText`（直排標點轉回橫排）                          | `:0` 頁的 `#SourceText`（一行一章） | 分類頁 `/?M=hd&P=<category>` |
 
+## 免責聲明
+
+novel-morph 只改變你自己瀏覽器中已開啟頁面的顯示方式，不下載、不儲存、也不散布任何內容，與所支援的網站沒有任何關係。使用時請自行遵守各網站的使用條款。
+
 ## License
 
 MIT © XING，見 [LICENSE](LICENSE)。
