@@ -42,15 +42,15 @@ jobs:
         id: changesets
         uses: changesets/action@v2
         with:
-          version: npm run version-packages
-          title: 'chore: release new version'
-          commit: 'chore: release new version'
+          version-script: npm run version-packages
+          pr-title: 'chore: release new version'
+          commit-message: 'chore: release new version'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check release
         id: check
-        if: steps.changesets.outputs.hasChangesets == 'false'
+        if: steps.changesets.outputs.has-changesets == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
