@@ -23,13 +23,13 @@ async function searchSite(site, query) {
   try {
     sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), hits }));
   } catch {
-    // 快取失敗不影響結果
+    // a failed cache write does not affect the result
   }
   return hits;
 }
 
 /**
- * 同時查所有站，每查完一站就用目前為止的結果重新分組並回呼一次。
+ * Query every site at once; each time one finishes, regroup the results so far and call back.
  * @param {string} query @param {(state: SearchState) => void} onUpdate
  */
 export async function searchAll(query, onUpdate) {
@@ -53,8 +53,8 @@ export async function searchAll(query, onUpdate) {
 }
 
 /**
- * 把各站結果歸成「同一本書」：正規化後書名相同、且作者相同（或有一邊沒有作者）就算同一本。
- * 只靠書名合併的標成 uncertain。
+ * Group results into books: same normalized title and same author (or one side has no author).
+ * Groups merged on title alone are marked uncertain.
  * @param {string} query @param {Record<string, SearchHit[]>} results
  * @returns {Group[]}
  */
@@ -90,5 +90,5 @@ export function groupHits(query, results) {
     .toSorted((x, y) => Number(y.exact) - Number(x.exact) || siteCount(y) - siteCount(x) || x.order - y.order);
 }
 
-/** 有幾個不同的站有這本書 @param {Group} g */
+/** Number of distinct sites that have the book @param {Group} g */
 export const siteCount = (g) => new Set(g.sources.map((s) => s.site)).size;

@@ -18,7 +18,7 @@ export function hash(str) {
  */
 export const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 /**
- * Fisher–Yates，回傳新陣列
+ * Fisher–Yates; returns a new array
  * @template T
  * @param {() => number} r @param {readonly T[]} arr
  */
@@ -45,7 +45,7 @@ export function el(tag, attrs = {}, children = []) {
     if (typeof v === 'function') node.addEventListener(k.slice(2), v);
     else node.setAttribute(k, v);
   }
-  for (const c of [children].flat()) if (c != null) node.append(c); // 字串走 textNode
+  for (const c of [children].flat()) if (c != null) node.append(c); // strings become text nodes
   return node;
 }
 
@@ -61,7 +61,7 @@ export function safeJSON(s) {
   }
 }
 
-// 16px 線條圖示（自繪，非任何品牌標誌）
+// 16px line icons (drawn for this project, not any brand's logo)
 /** @type {Record<string, string>} */
 export const ICONS = {
   menu: 'M2 4h12M2 8h12M2 12h12',

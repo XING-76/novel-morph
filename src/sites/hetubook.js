@@ -22,7 +22,7 @@ export const hetubook = {
     return m ? `${url.origin}/${m[1]}/${m[2]}/index.html` : url.href;
   },
 
-  // URL 沒有章節號，用目錄位置
+  // The URL has no chapter number; use the TOC position
   chapterNumber(url, toc) {
     if (!toc) return null;
     const i = toc.findIndex((c) => new URL(c.url).pathname === url.pathname);
@@ -30,8 +30,8 @@ export const hetubook = {
   },
 
   /**
-   * 原始 HTML 的段落順序是打亂的，站上腳本載入後才重排；重排前 #content 裡有 .mask 占位，排完移除。
-   * 等占位消失再讀，逾時就照現況讀（最差是順序不對，不會卡住頁面）。
+   * The raw HTML has its paragraphs shuffled; the site's script reorders them after load and removes a .mask
+   * placeholder from #content when done. Wait for it; on timeout read as-is (worst case: wrong order, never a stuck page).
    */
   ready(doc) {
     const done = () => {
@@ -54,8 +54,9 @@ export const hetubook = {
   parseChapter(doc, url) {
     const content = doc.querySelector('#content');
     if (!content) return null;
-    // 正文是沒有 class 的 div；有 class 的是廣告 / 占位。
-    // 段落內會夾隱藏的浮水印元素（<var>、<samp>、<kbd>… 內容是站名），只取 div 直屬的文字節點
+    // Paragraphs are divs without a class; divs with one are ads / placeholders.
+    // Paragraphs embed hidden watermark elements (<var>, <samp>, <kbd>… holding the site name), so only the
+    // div's own text nodes are read
     const lines = [...content.querySelectorAll(':scope > div:not([class])')]
       .map((d) =>
         [...d.childNodes]
@@ -65,7 +66,7 @@ export const hetubook = {
           .trim(),
       )
       .filter(Boolean);
-    /** @param {string} sel 第一章的上一章 / 最後一章的下一章會指回目錄頁 */
+    /** @param {string} sel Prev of the first chapter / next of the last one points back to the TOC */
     const href = (sel) => {
       const h = absUrl(doc.querySelector(sel)?.getAttribute('href'), url);
       return h && CHAPTER_RE.test(new URL(h).pathname) ? h : null;

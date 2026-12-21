@@ -1,0 +1,25 @@
+# Staged files only: this has to stay fast enough that nobody reaches for --no-verify.
+# The full gate lives in pre-push.
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+formattable=$(echo "$staged" | grep -E '\.(js|mjs|cjs|ts|json|md|yaml|yml)$' || true)
+lintable=$(echo "$staged" | grep -E '\.(js|mjs|cjs|ts)$' || true)
+
+if [ -n "$formattable" ]; then
+  # --check, not --write: a hook that edits files would leave the fix unstaged and commit the unformatted version
+  echo "$formattable" | xargs npx --no-install oxfmt --check || {
+    echo ''
+    echo '✗ Formatting issues. Run `npm run format`, then git add again.'
+    exit 1
+  }
+fi
+
+if [ -n "$lintable" ]; then
+  echo "$lintable" | xargs npx --no-install oxlint --deny-warnings || {
+    echo ''
+    echo '✗ oxlint failed.'
+    exit 1
+  }
+fi

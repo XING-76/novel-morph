@@ -1,18 +1,19 @@
 import { NS, html } from './core.js';
 
 /**
- * 偽裝畫面顯示時，不讓原站的事件處理器收到捲動 / 滾輪 / 觸控 / 鍵盤事件。
- * 原頁只是被 CSS 藏起來，站上腳本仍在執行：例如好讀的閱讀器會把滾輪當成翻頁，捲到底就跳下一章。
+ * While the morphed view is shown, keep scroll / wheel / touch / key events away from the site's own handlers.
+ * The original page is only hidden with CSS and its scripts keep running: haodoo's reader, for example, turns
+ * the wheel into page turns and jumps to the next chapter at the end.
  *
- * 必須在 document-start（站上腳本之前）安裝：window 的 capture 監聽器最先執行，
- * 在這裡 stopImmediatePropagation 後，站上掛在 window / document / 元素上的監聽器都收不到。
- * 只擋傳遞不擋預設行為，頁面本身照常捲動。
+ * Must be installed at document-start, before the site's scripts: window capture listeners run first, and
+ * stopImmediatePropagation there keeps the event from every listener on window, document or elements.
+ * Only propagation is stopped, not the default action, so the page still scrolls.
  */
 
 const BLOCKED = ['wheel', 'mousewheel', 'DOMMouseScroll', 'scroll', 'touchstart', 'touchmove', 'touchend'];
 const KEYS = ['keydown', 'keyup', 'keypress'];
 
-/** @type {((e: KeyboardEvent) => void) | null} 偽裝時由這裡代為呼叫本腳本的快捷鍵處理 */
+/** @type {((e: KeyboardEvent) => void) | null} This script's shortcut handler, called from here while morphed */
 let keyHandler = null;
 
 /** @param {(e: KeyboardEvent) => void} fn */
@@ -22,7 +23,7 @@ export const setShieldKeyHandler = (fn) => {
 
 const active = () => html.classList.contains(`${NS}-on`);
 
-/** 事件是不是發生在本腳本自己的 UI（檔案篩選框、搜尋浮層）裡 @param {EventTarget | null} t */
+/** Whether the event happened inside this script's own UI (file filter, search overlay) @param {EventTarget | null} t */
 const inOurUi = (t) => t instanceof Element && !!t.closest(`#${NS}-root, #${NS}-sq`);
 
 export function installShield() {
@@ -45,7 +46,8 @@ export function installShield() {
       },
       true,
     );
-    // 在本腳本 UI 裡打字：先讓事件到達我們的輸入框，冒泡到 document 時再攔下（比站上的監聽器早註冊）
+    // Typing in our own UI: let the event reach our input, then stop it while bubbling at document
+    // (registered before the site's listeners)
     document.addEventListener(type, (e) => {
       if (active() && inOurUi(e.target)) e.stopImmediatePropagation();
     });

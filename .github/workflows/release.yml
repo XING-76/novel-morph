@@ -1,0 +1,78 @@
+# On every push to main:
+# 1. Pending changesets → open / update the "release" PR (changesets go into CHANGELOG, package.json is bumped).
+# 2. No changesets and no Release for the current version yet → build and create a GitHub Release (tag vX.Y.Z)
+#    with novel-morph.user.js and novel-morph.meta.js attached; the userscript's @updateURL / @downloadURL point here.
+#
+# Requires Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests",
+# otherwise step 1 cannot open the PR.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Version PR
+        id: changesets
+        uses: changesets/action@v2
+        with:
+          version: npm run version-packages
+          title: 'chore: release new version'
+          commit: 'chore: release new version'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check release
+        id: check
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        if: steps.check.outputs.exists == 'false'
+        run: npm run build
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          # Use this version's CHANGELOG section as the release notes
+          awk -v v="## $VERSION" '$0 == v { on = 1; next } /^## / && on { exit } on' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" dist/novel-morph.user.js dist/novel-morph.meta.js \
+            --title "v$VERSION" --notes-file notes.md --target "$GITHUB_SHA"

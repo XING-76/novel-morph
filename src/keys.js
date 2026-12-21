@@ -40,7 +40,8 @@ export function bindKeys(data, setBoss, filter, guard) {
     e.preventDefault();
     e.stopPropagation();
   };
-  // 偽裝時事件在 window 就被 shield 攔下，改由 shield 代為呼叫；切回原站（Alt+Shift+B）時走這個監聽器
+  // While the page is morphed, shield stops key events at window and calls this handler itself;
+  // with the original site restored (Alt+Shift+B) this listener takes over
   document.addEventListener('keydown', onKey, true);
   setShieldKeyHandler(onKey);
 }

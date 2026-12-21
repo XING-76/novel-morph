@@ -12,7 +12,7 @@ export function sourceTable(src) {
   return el('table', { class: `${NS}-code-table` }, el('tbody', {}, rows));
 }
 
-// 極簡語法上色：只用 textNode 組 span，不經 innerHTML
+// Minimal syntax highlighting: spans built from text nodes, never innerHTML
 export const TOKEN_RE =
   /(\/\/.*$|\/\*[\s\S]*?\*\/|^\s*\*.*$|#.*$|--.*$)|('(?:\\.|[^'])*'|"(?:\\.|[^"])*"|`(?:\\.|[^`])*`)|\b(import|from|export|interface|class|extends|private|readonly|constructor|super|if|else|return|const|let|function|new|throw|while|for|of|break|this|type|typeof|async|await|func|select|case|fn|def|in|with|as|None|True|False|self|lambda|yield|not|and|or|is|true|false|null|SELECT|FROM|WHERE|ORDER|BY|DESC|LIMIT|EXPLAIN|ANALYZE)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Z][A-Za-z0-9]+)\b/gm;
 /** @param {string} code */

@@ -1,4 +1,4 @@
-/** 正文切成段落：去頭尾空白（trim 已涵蓋全形空白 U+3000）、丟掉空行 @param {string} text */
+/** Split text into paragraphs: trim (also covers the ideographic space U+3000) and drop empty lines @param {string} text */
 export const linesOf = (text) =>
   text
     .split('\n')
@@ -15,8 +15,8 @@ export function absUrl(href, base) {
   }
 }
 
-// 直排標點 → 橫排標點（好讀的原文是給直排排版用的）。
-// 不用 NFKC：它會連帶把全形逗號、驚嘆號、數字改成半形。
+// Vertical-form punctuation → horizontal (haodoo's source text is laid out for vertical reading).
+// Not NFKC: that would also turn full-width commas, exclamation marks and digits into half-width ones.
 const VERTICAL = {
   '︐': '，',
   '︑': '、',

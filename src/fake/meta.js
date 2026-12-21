@@ -43,7 +43,7 @@ export function fakeMeta(data) {
   };
 }
 
-/** @param {string} indexUrl @param {number} n @param {boolean} [code] 分頁標題（只靠 URL 就能算出，document-start 即可用） */
+/** @param {string} indexUrl @param {number} n @param {boolean} [code] Tab title; derived from the URL alone so it is available at document-start */
 export function tabTitle(indexUrl, n, code = false) {
   const { slug, owner, seed } = repoOf(indexUrl);
   const path = code ? 'src/cache/lru.ts' : `docs/${fileName(n, seed)}`;
