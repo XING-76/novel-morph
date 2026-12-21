@@ -27,6 +27,13 @@
    - 沒做這步，腳本會裝好但完全不執行。
 3. 取得腳本：到 [Releases](https://github.com/XING-76/novel-morph/releases/latest) 下載 `novel-morph.user.js`，或自行建置（需要 Node.js 22.24.0+、24.24.0+ 或 26.15.0+，即 2026-12 的資安修補版；Node.js 20 已停止維護）：
 
+   每個 Release 有兩個檔，只要裝第一個：
+
+   | 檔案                  | 內容                                                                                                          |
+   | --------------------- | ------------------------------------------------------------------------------------------------------------- |
+   | `novel-morph.user.js` | 完整腳本，安裝這個。                                                                                          |
+   | `novel-morph.meta.js` | 只有 metadata header（名稱、版本、更新網址），Tampermonkey 用它檢查有沒有新版，不必下載整支腳本。不要安裝它。 |
+
    ```bash
    npm ci
    npm run build   # 產出 dist/novel-morph.user.js

@@ -29,6 +29,14 @@ Supported sites: czbooks.net, hetubook.com, haodoo.net (online reader pages).
    - Older versions: turn on **Developer mode** (top right).
    - Without this step the script installs but never runs.
 3. Open the [latest release](https://github.com/XING-76/novel-morph/releases/latest) and click `novel-morph.user.js`; Tampermonkey shows an install page.
+
+   Each release has two files — install only the first:
+
+   | File                  | What it is                                                                                                                                                         |
+   | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `novel-morph.user.js` | The full userscript. Install this one.                                                                                                                             |
+   | `novel-morph.meta.js` | Only the metadata header (name, version, update URLs). Tampermonkey reads it to check for a newer version without downloading the whole script. Do not install it. |
+
 4. Open any chapter page, e.g. `https://czbooks.net/n/<book>/<chapter>?chapterNumber=N`. A badge with `1` on the Tampermonkey icon means the script is active.
 5. The first cross-site search asks for permission to connect to the other sites (`GM_xmlhttpRequest` / `@connect`); allow it.
 

@@ -74,5 +74,12 @@ jobs:
         run: |
           # Use this version's CHANGELOG section as the release notes
           awk -v v="## $VERSION" '$0 == v { on = 1; next } /^## / && on { exit } on' CHANGELOG.md > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ### Files
+
+          - `novel-morph.user.js` — the userscript; open it with Tampermonkey installed to install or update.
+          - `novel-morph.meta.js` — metadata header only; Tampermonkey reads it to check for updates. Do not install it.
+          NOTES
           gh release create "v$VERSION" dist/novel-morph.user.js dist/novel-morph.meta.js \
             --title "v$VERSION" --notes-file notes.md --target "$GITHUB_SHA"
