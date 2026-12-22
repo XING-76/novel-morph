@@ -1,5 +1,14 @@
 # novel-morph
 
+## 0.6.0
+
+### Minor Changes
+
+- 7ae47e9: Chapters switch instantly on czbooks and haodoo: the previous and next chapters are fetched in the background, and `←` / `→`, the prev / next links and the file tree swap the chapter in place instead of reloading the whole site page. Back and forward work as before, and `Alt+Shift+B` after such a switch reloads so the original site shows the current chapter. hetubook keeps full page loads.
+- 3fa3236: Reading progress: each book remembers the chapter and paragraph where you stopped. Reopening that chapter returns to the paragraph, opening an earlier chapter shows a "Continue from" prompt (without overwriting your progress unless you read on), the book page marks the last opened file, and `Ctrl+K` lists recently read books before you type. Progress is kept in Tampermonkey storage, so it is shared by all supported sites; updating may show a notice about the new storage permission.
+
+  The morphed view also renders reliably on pages where the "DOM ready" event was occasionally missed, which could leave an empty page.
+
 ## 0.5.0
 
 ### Minor Changes
