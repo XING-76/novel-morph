@@ -12,3 +12,7 @@ declare function GM_xmlhttpRequest(details: {
   onerror?: () => void;
   ontimeout?: () => void;
 }): void;
+
+/** Storage shared by every site the script runs on (needs @grant GM_getValue / GM_setValue) */
+declare function GM_getValue<T>(key: string, fallback: T): T;
+declare function GM_setValue(key: string, value: unknown): void;

@@ -36,6 +36,9 @@ export function userscriptHeader(version, dev) {
         ])),
     ['run-at', 'document-start'],
     ['grant', 'GM_xmlhttpRequest'],
+    // Reading progress is kept in Tampermonkey storage so every supported site sees the same list
+    ['grant', 'GM_getValue'],
+    ['grant', 'GM_setValue'],
   ];
   const width = Math.max(...meta.map(([k]) => k.length)) + 2;
   return ['// ==UserScript==', ...meta.map(([k, v]) => `// @${k.padEnd(width - 1)}${v}`), '// ==/UserScript=='].join(

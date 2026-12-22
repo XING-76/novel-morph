@@ -3,6 +3,7 @@ import { el, icon, rng, pick, hex } from '../../util.js';
 import { COMMIT_MSGS, TAGS } from '../../fake/content.js';
 import { repoOf, topicOf, fileName, fileDate } from '../../fake/meta.js';
 import { bindCoverKeys } from '../../keys.js';
+import { getProgress } from '../../progress.js';
 import { appBar, repoTabs } from './appbar.js';
 import { badges, codeBlock } from '../../render/markdown.js';
 
@@ -153,6 +154,7 @@ export function renderIndex(indexUrl, toc, guard, book) {
   bindCoverKeys(guard, filter);
   window.scrollTo(0, 0);
 
+  const lastRead = getProgress(indexUrl)?.chapterUrl;
   toc
     .then((list) => {
       commitCount.textContent = String(list.length + 12);
@@ -160,8 +162,13 @@ export function renderIndex(indexUrl, toc, guard, book) {
         ...list.map((c, i) => {
           const name = fileName(i, seed);
           const rr = rng(seed + i * 7919);
-          return el('li', { class: `${NS}-row`, 'data-name': name }, [
-            el('a', { class: `${NS}-row-name`, href: c.url, title: name }, [icon('file'), el('span', {}, name)]),
+          const last = c.url === lastRead;
+          return el('li', { class: `${NS}-row${last ? ` ${NS}-row-last` : ''}`, 'data-name': name }, [
+            el('a', { class: `${NS}-row-name`, href: c.url, title: name }, [
+              icon('file'),
+              el('span', {}, name),
+              last ? el('span', { class: `${NS}-pill` }, 'last opened') : null,
+            ]),
             el('span', { class: `${NS}-muted ${NS}-ellipsis` }, pick(rr, COMMIT_MSGS)),
             el('span', { class: `${NS}-muted ${NS}-row-ago` }, fileDate(i)),
           ]);

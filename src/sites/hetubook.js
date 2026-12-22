@@ -86,10 +86,14 @@ export const hetubook = {
     }));
   },
 
-  parseBook(doc) {
+  // Book page: the info box. Chapter page: "Title_Volume Chapter_Author_和圖書"
+  parseBook(doc, siteTitle) {
     const info = doc.querySelector('.book_info');
     const title = info?.querySelector('h2')?.textContent?.trim();
-    if (!info || !title) return null;
+    if (!info || !title) {
+      const parts = siteTitle.split('_').map((s) => s.trim());
+      return parts.length >= 4 ? { title: parts[0], author: parts[parts.length - 2] } : null;
+    }
     const line = [...info.querySelectorAll(':scope > div')].find((d) => /^\s*作者[:：]/.test(d.textContent || ''));
     return { title, author: (line?.textContent || '').replace(/^\s*作者[:：]\s*/, '').trim() };
   },
