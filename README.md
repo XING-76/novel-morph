@@ -106,7 +106,7 @@ Git hooks (husky, installed by `npm ci`): **pre-commit** checks formatting and l
 
 1. Open an issue titled `<Type>: <summary>`, where Type is one of `Feature`, `Bug`, `Refactor`, `Perf`, `Chore`, `Docs`.
 2. Branch from `main` as `<type>/<issue>-<slug>`, e.g. `feature/12-reading-progress` (lower-case type, no `#`).
-3. Keep the PR to a single commit whose subject is the PR title, `<Type>: [#<issue>] <summary>`, with up to three bullets in the body. Amend and force-push the branch instead of stacking commits.
+3. Keep the PR to a single commit whose subject is the PR title, `<Type>: [#<issue>] <summary>`, with up to three bullets in the body (the PR title check in CI enforces the format). Amend and force-push the branch instead of stacking commits.
 4. The PR description has Changes, Type, Related issue (`Closes #<issue>`) and How to test.
 5. Merge with **Squash and merge** once CI is green; the commit on `main` becomes `<Type>: [#<issue>] <summary> (#<PR>)`.
 
