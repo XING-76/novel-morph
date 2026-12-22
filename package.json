@@ -11,6 +11,7 @@
     "format:check": "oxfmt --check",
     "typecheck": "tsc -p tsconfig.json",
     "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm run build",
     "prepare": "husky",
     "changeset": "changeset",

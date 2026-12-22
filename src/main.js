@@ -1,8 +1,9 @@
 import { NS, html, settings } from './core.js';
 import { injectStyle } from './style.js';
 import { createTabGuard } from './tab-guard.js';
-import { tabTitle } from './fake/meta.js';
+import { tabTitle, coverTitle } from './fake/meta.js';
 import { renderPage } from './render/page.js';
+import { renderCover } from './render/cover.js';
 import { siteOf } from './sites/index.js';
 import { getText } from './net.js';
 import { installSearchHotkey } from './search/overlay.js';
@@ -74,6 +75,22 @@ injectStyle();
 installSearchHotkey();
 installShield(); // after installSearchHotkey: Ctrl+K is handled first, then events are kept from the site
 
+/** Every other page of a supported site (book page, search results, home…): take over the tab and cover it */
+function bootCover() {
+  html.classList.toggle(`${NS}-on`, settings.enabled);
+  const guard = createTabGuard(coverTitle());
+  onDomReady(() => {
+    try {
+      renderCover(guard);
+    } catch (err) {
+      console.warn('[ndb]', err);
+      html.classList.remove(`${NS}-on`);
+      guard.stop();
+    }
+  });
+}
+
 const url = new URL(location.href);
 const site = siteOf(url);
 if (site?.isChapter(url)) bootChapter(site, url);
+else if (site) bootCover();

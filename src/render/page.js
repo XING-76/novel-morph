@@ -2,8 +2,8 @@ import { NS, html, settings, DENSITY_LABEL } from '../core.js';
 import { el, byId, icon } from '../util.js';
 import { BOSS_SOURCE } from '../fake/content.js';
 import { fakeMeta, fileName, tabTitle } from '../fake/meta.js';
-import { bindKeys, toggleTheme } from '../keys.js';
-import { openSearch } from '../search/overlay.js';
+import { bindKeys } from '../keys.js';
+import { appBar } from './appbar.js';
 import { renderMarkdown } from './markdown.js';
 import { sourceTable } from './code.js';
 
@@ -35,24 +35,10 @@ export function renderPage(data, toc, guard) {
   });
 
   const root = el('div', { id: `${NS}-root` }, [
-    // App header
-    el('header', { class: `${NS}-appbar` }, [
-      el('button', { class: `${NS}-iconbtn`, 'aria-label': 'Menu' }, icon('menu')),
-      el('span', { class: `${NS}-mark` }, icon('mark')),
-      el('nav', { class: `${NS}-crumbs` }, [
-        el('a', { href: data.indexUrl }, repo.owner),
-        el('span', { class: `${NS}-muted` }, ' / '),
-        el('a', { href: data.indexUrl, class: `${NS}-strong` }, repo.slug),
-      ]),
-      el('button', { class: `${NS}-search`, type: 'button', onclick: () => openSearch() }, [
-        icon('search'),
-        el('span', {}, 'Type '),
-        el('kbd', {}, 'Ctrl'),
-        el('kbd', {}, 'K'),
-        el('span', {}, ' to search'),
-      ]),
-      el('button', { class: `${NS}-iconbtn`, title: 'Toggle theme (T)', onclick: toggleTheme }, icon('sun')),
-      el('span', { class: `${NS}-avatar` }, 'D'),
+    appBar([
+      el('a', { href: data.indexUrl }, repo.owner),
+      el('span', { class: `${NS}-muted` }, ' / '),
+      el('a', { href: data.indexUrl, class: `${NS}-strong` }, repo.slug),
     ]),
     // Repo tabs
     el('nav', { class: `${NS}-tabs` }, [

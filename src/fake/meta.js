@@ -3,10 +3,12 @@ import { rng, hash, pick, hex } from '../util.js';
 
 /** @typedef {import('../types.js').Chapter} Chapter */
 
+export const OWNER = 'dev';
+
 /** @param {string} indexUrl */
 export function repoOf(indexUrl) {
   const seed = hash(indexUrl);
-  return { seed, slug: `${TOPICS[seed % TOPICS.length][1]}-notes`, owner: 'dev' };
+  return { seed, slug: `${TOPICS[seed % TOPICS.length][1]}-notes`, owner: OWNER };
 }
 
 /** @param {number} i @param {number} seed */
@@ -49,3 +51,6 @@ export function tabTitle(indexUrl, n, code = false) {
   const path = code ? 'src/cache/lru.ts' : `docs/${fileName(n, seed)}`;
   return `${slug}/${path} at main · ${owner}/${slug}`;
 }
+
+/** Tab title for the cover shown over non-chapter pages */
+export const coverTitle = () => `Repositories · ${OWNER}`;
