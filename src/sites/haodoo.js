@@ -36,6 +36,9 @@ export const haodoo = {
 
   isChapter: (url) => (readerParams(url)?.n ?? 0) >= 1,
 
+  // Reader page :0 lists the chapters; the book info page (?M=book) is left to the cover
+  isIndex: (url) => readerParams(url)?.n === 0,
+
   indexUrl(url) {
     const p = readerParams(url);
     return p ? readerUrl(p, 0) : url.href;
@@ -64,6 +67,12 @@ export const haodoo = {
     const src = parseHTML(html).querySelector('#SourceText');
     if (!p || !src) return [];
     return linesOf(toHorizontal(src.textContent || '')).map((title, i) => ({ title, url: readerUrl(p, i + 1) }));
+  },
+
+  // The reader page shows no title of its own; its <title> reads "Author《Title》- 好讀"
+  parseBook(_doc, siteTitle) {
+    const m = siteTitle.match(/^(.*?)《(.+?)》/);
+    return m ? { title: m[2].trim(), author: m[1].trim() } : null;
   },
 
   async firstChapter(bookUrl, get) {

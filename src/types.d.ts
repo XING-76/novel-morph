@@ -24,6 +24,11 @@ export interface SearchHit {
   url: string;
 }
 
+export interface BookInfo {
+  title: string;
+  author: string;
+}
+
 export type GetText = (url: string) => Promise<string>;
 
 /**
@@ -39,12 +44,16 @@ export interface SiteAdapter {
   /** true: the TOC is needed before parsing a chapter (prev / next or the chapter number depend on it) */
   needsToc: boolean;
   isChapter(url: URL): boolean;
+  /** The book page that lists its chapters (its URL is the book's indexUrl) */
+  isIndex(url: URL): boolean;
   indexUrl(url: URL): string;
   /** Chapter number for the file tree; null when neither the URL nor a TOC tells */
   chapterNumber(url: URL, toc: TocItem[] | null): number | null;
   ready?(doc: Document): Promise<void>;
   parseChapter(doc: Document, url: URL, toc: TocItem[] | null): ParsedChapter | null;
   parseToc(html: string, indexUrl: string): TocItem[];
+  /** Title and author on the book page; siteTitle is the page's own <title>, already replaced in the document */
+  parseBook(doc: Document, siteTitle: string): BookInfo | null;
   search(query: string, get: GetText): Promise<SearchHit[]>;
   /** Book page from a search result → URL of its first chapter (to open the morphed view directly); null if not found */
   firstChapter(bookUrl: string, get: GetText): Promise<string | null>;

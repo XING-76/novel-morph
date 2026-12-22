@@ -15,7 +15,8 @@ A userscript that morphs web-novel chapter pages into a code-repository style do
 - **Chapter → docs page** — the chapter text is laid out as a Markdown document with code blocks, callouts, tables, terminal output and charts mixed in (density adjustable); the table of contents becomes a file tree with prev / next navigation and a file filter.
 - **Code view** — `Esc` switches to a complete TypeScript source file that contains no novel text.
 - **Tab title & favicon** — replaced from the moment the page starts loading, so the original title never flashes.
-- **Every page covered** — book pages, search results, category and home pages show a neutral repository list instead of the site, with search and `Alt+Shift+B` to view the original.
+- **Book page → repository root** — the book page becomes a file list whose `docs/` folder holds one file per chapter, with a generated README and the book's title and author in the About column; click a file to open that chapter, `/` filters the files.
+- **Every other page covered** — search results, category and home pages show a neutral repository list instead of the site, with search and `Alt+Shift+B` to view the original.
 - **Cross-site search** — `Ctrl+K` searches every supported site at once, groups the same book into one row with its source count, and opens the first chapter directly.
 - **Consistent behavior** — while the morphed view is shown, the site's own wheel paging and keyboard shortcuts are blocked, so every site behaves the same.
 - **Auto update** — installs from GitHub Releases update themselves through Tampermonkey.
@@ -120,7 +121,7 @@ scripts/
 src/
   main.js          boot: detect site and page kind, take over the tab, render
   sites/           one adapter per site: chapter detection, text / TOC parsing, search, first chapter
-  render/          docs page, cover for other pages, Markdown filler blocks, syntax highlighting
+  render/          docs page, repository root for book pages, cover for other pages, Markdown filler blocks, syntax highlighting
   search/          cross-site search, grouping, search overlay
   fake/            topics, code, tables and other filler material
   shield.js        keeps the site's scroll / wheel / key handlers out while morphed
