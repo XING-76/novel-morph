@@ -107,6 +107,18 @@ html.${NS}-boss-on .${NS}-source{display:block}
 .${NS}-pager span{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--accent)}
 .${NS}-next{text-align:right}
 .${NS}-foot{margin-top:24px;font-size:12px;text-align:center}
+.${NS}-cover{max-width:1012px;margin:0 auto;padding:24px 24px 48px;box-sizing:border-box}
+.${NS}-cover-bar{display:flex;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.${NS}-cover-find{display:flex;align-items:center;gap:8px;width:100%;margin:0;color:var(--muted)!important;text-align:left;cursor:text!important}
+.${NS}-repos{list-style:none;margin:0;padding:0}
+.${NS}-repo{padding:24px 0;border-bottom:1px solid var(--line)}
+.${NS}-repo-head{display:flex;align-items:center;gap:8px;font-size:20px}
+.${NS}-repo p{margin:8px 0;font-size:14px}
+.${NS}-pill{padding:0 7px;border:1px solid var(--line);border-radius:2em;font-size:12px;font-weight:500;line-height:18px;color:var(--muted)}
+.${NS}-repo-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.${NS}-topic{padding:0 10px;border-radius:2em;background:var(--sel);color:var(--accent);font-size:12px;font-weight:500;line-height:22px}
+.${NS}-repo-meta{display:flex;align-items:center;gap:4px 16px;font-size:12px}
+.${NS}-lang-dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
 .${NS}-md h3{font-size:1.25em;font-weight:600;line-height:1.25;margin:24px 0 16px}
 .${NS}-md ul,.${NS}-md ol{margin:0 0 16px;padding-left:2em;list-style:disc}
 .${NS}-md ol{list-style:decimal}
