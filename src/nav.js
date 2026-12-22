@@ -20,9 +20,10 @@ const CACHE_SIZE = 6;
  * @param {{
  *   site: SiteAdapter, skin: Skin, guard: TabGuard, indexUrl: string, toc: Promise<TocItem[]>,
  *   toChapter: (url: URL, parsed: ParsedChapter, list: TocItem[] | null) => Chapter,
+ *   onShow?: (data: Chapter) => void,
  * }} opts
  */
-export function createChapterNav({ site, skin, guard, indexUrl, toc, toChapter }) {
+export function createChapterNav({ site, skin, guard, indexUrl, toc, toChapter, onShow }) {
   /** @type {Map<string, Promise<Chapter | null>>} */
   const cache = new Map();
   let seq = 0;
@@ -63,6 +64,7 @@ export function createChapterNav({ site, skin, guard, indexUrl, toc, toChapter }
     html.classList.remove(`${NS}-boss-on`);
     guard.set(skin.title({ view: 'chapter', indexUrl, n: data.chapterNumber }));
     skin.chapter(data, toc, guard);
+    onShow?.(data);
     preloadAround(data);
   }
 

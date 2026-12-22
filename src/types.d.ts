@@ -83,7 +83,10 @@ export interface SiteAdapter {
   ready?(doc: Document): Promise<void>;
   parseChapter(doc: Document, url: URL, toc: TocItem[] | null): ParsedChapter | null;
   parseToc(html: string, indexUrl: string): TocItem[];
-  /** Title and author on the book page; siteTitle is the page's own <title>, already replaced in the document */
+  /**
+   * Title and author on the book page or a chapter page (the author may be empty when the page does not say);
+   * siteTitle is the page's own <title>, already replaced in the document
+   */
   parseBook(doc: Document, siteTitle: string): BookInfo | null;
   search(query: string, get: GetText): Promise<SearchHit[]>;
   /** Book page from a search result → URL of its first chapter (to open the morphed view directly); null if not found */

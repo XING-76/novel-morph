@@ -22,7 +22,8 @@ import {
 /**
  * Lay out the chapter as a technical document. Paragraph order never changes, but runs of dialogue sometimes
  * become a list or a blockquote, and every few paragraphs (per density) a filler block is inserted
- * (code, callout, table, terminal, diff, checklist, flow, chart, log).
+ * (code, callout, table, terminal, diff, checklist, flow, chart, log). Every element holding a chapter line carries
+ * data-line with the line's index, so a reading position survives density changes.
  * @param {Chapter} data @param {FakeMeta} meta
  */
 export function renderMarkdown(data, meta) {
@@ -53,7 +54,7 @@ export function renderMarkdown(data, meta) {
     const line = lines[i];
     const num = line.normalize('NFKC'); // section numbers may be full-width digits
     if (/^\d{1,3}$/.test(num)) {
-      md.append(el('h2', {}, `${num}. ${SECTION_NAMES[Number(num) % SECTION_NAMES.length]}`));
+      md.append(el('h2', { 'data-line': String(i) }, `${num}. ${SECTION_NAMES[Number(num) % SECTION_NAMES.length]}`));
       i++;
       continue;
     }
@@ -66,7 +67,7 @@ export function renderMarkdown(data, meta) {
           el(
             'ul',
             {},
-            lines.slice(i, j).map((t) => el('li', {}, t)),
+            lines.slice(i, j).map((t, k) => el('li', { 'data-line': String(i + k) }, t)),
           ),
         );
         since += j - i;
@@ -75,8 +76,9 @@ export function renderMarkdown(data, meta) {
         continue;
       }
     }
-    if (density > 0 && line.length > 40 && r() < 0.07) md.append(el('blockquote', {}, el('p', {}, line)));
-    else md.append(el('p', {}, line));
+    if (density > 0 && line.length > 40 && r() < 0.07)
+      md.append(el('blockquote', {}, el('p', { 'data-line': String(i) }, line)));
+    else md.append(el('p', { 'data-line': String(i) }, line));
     since++;
     i++;
     maybeInsert(i);

@@ -3,6 +3,7 @@ import { el, icon } from '../util.js';
 import { SITES } from '../sites/index.js';
 import { getText } from '../net.js';
 import { searchAll, siteCount } from './search.js';
+import { recentBooks } from '../progress.js';
 
 /** @typedef {import('./search.js').Group} Group */
 /** @typedef {import('./search.js').SearchState} SearchState */
@@ -12,8 +13,10 @@ const MAX_GROUPS = 100;
 const DEBOUNCE_MS = 700;
 const LABEL = Object.fromEntries(SITES.map((s) => [s.id, s.label]));
 
-/** @type {{ filter: string, state: SearchState | null, sel: number, query: string, seq: number }} */
-const view = { filter: 'all', state: null, sel: 0, query: '', seq: 0 };
+/** @typedef {import('../progress.js').Progress} Progress */
+
+/** @type {{ filter: string, state: SearchState | null, sel: number, query: string, seq: number, recent: Progress[] }} */
+const view = { filter: 'all', state: null, sel: 0, query: '', seq: 0, recent: [] };
 
 /** @type {{ root: HTMLElement, input: HTMLInputElement, chips: HTMLElement, status: HTMLElement, list: HTMLElement } | null} */
 let ui = null;
@@ -45,6 +48,8 @@ export function openSearch() {
   if (!ui) ui = build();
   if (!ui.root.isConnected) (document.body || document.documentElement).append(ui.root);
   ui.root.hidden = false;
+  view.recent = recentBooks();
+  if (!view.query) render();
   ui.input.focus();
   ui.input.select();
 }
@@ -186,9 +191,10 @@ function renderStatus() {
   if (!ui) return;
   const st = view.state?.status;
   if (!st) {
-    ui.status.replaceChildren(
-      el('span', { class: `${NS}-muted` }, 'Type a title or author, then Enter to search all sources'),
-    );
+    const hint = view.recent.length
+      ? 'Recently read · type a title or author, then Enter to search all sources'
+      : 'Type a title or author, then Enter to search all sources';
+    ui.status.replaceChildren(el('span', { class: `${NS}-muted` }, hint));
     return;
   }
   ui.status.replaceChildren(
@@ -207,6 +213,7 @@ function renderStatus() {
 
 function renderList() {
   if (!ui) return;
+  if (!view.query) return renderRecent();
   const groups = visibleGroups();
   if (!groups.length) {
     const loading = view.state && Object.values(view.state.status).some((s) => s.state === 'loading');
@@ -270,8 +277,57 @@ function renderList() {
   ui.list.querySelector(`.${NS}-sq-sel`)?.scrollIntoView({ block: 'nearest' });
 }
 
+/** With an empty query: the books read most recently, each opening the chapter where the reader stopped */
+function renderRecent() {
+  if (!ui) return;
+  const list = view.recent;
+  view.sel = Math.min(view.sel, Math.max(0, list.length - 1));
+  ui.list.replaceChildren(
+    ...list.map((p, i) =>
+      el(
+        'li',
+        {
+          class: `${NS}-sq-item${i === view.sel ? ` ${NS}-sq-sel` : ''}`,
+          role: 'option',
+          onclick: (e) => openRecent(p, /** @type {MouseEvent} */ (e).ctrlKey || /** @type {MouseEvent} */ (e).metaKey),
+        },
+        el('div', { class: `${NS}-sq-row ${NS}-sq-recent` }, [
+          icon('history'),
+          el('span', { class: `${NS}-strong` }, p.title || new URL(p.indexUrl).hostname),
+          p.author ? el('span', { class: `${NS}-muted` }, ` · ${p.author}`) : null,
+          el('span', { class: `${NS}-grow` }),
+          el('span', { class: `${NS}-muted` }, `${LABEL[p.site] || p.site} · #${p.chapterNumber + 1} · ${ago(p.t)}`),
+        ]),
+      ),
+    ),
+  );
+  ui.list.querySelector(`.${NS}-sq-sel`)?.scrollIntoView({ block: 'nearest' });
+}
+
+/** @param {number} t */
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+}
+
+/** @param {Progress} p @param {boolean} newTab */
+function openRecent(p, newTab) {
+  if (newTab) window.open(p.chapterUrl, '_blank', 'noopener');
+  else location.href = p.chapterUrl;
+}
+
 /** @param {number} d */
 function moveSel(d) {
+  if (!view.query) {
+    const n = view.recent.length;
+    if (!n) return;
+    view.sel = (view.sel + d + n) % n;
+    renderRecent();
+    return;
+  }
   const n = visibleGroups().length;
   if (!n) return;
   view.sel = (view.sel + d + n) % n;
@@ -280,6 +336,11 @@ function moveSel(d) {
 
 /** @param {boolean} newTab */
 function openSelected(newTab) {
+  if (!view.query) {
+    const p = view.recent[view.sel];
+    if (p) openRecent(p, newTab);
+    return;
+  }
   const g = visibleGroups()[view.sel];
   if (!g) return;
   // Prefer the copy on the current site, then site order

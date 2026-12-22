@@ -135,6 +135,8 @@ html.${NS}-boss-on .${NS}-source{display:block}
 .${NS}-row-ago{text-align:right;font-size:12px}
 .${NS}-row-wrap{display:block}
 .${NS}-rows-nested .${NS}-row-name{padding-left:32px}
+.${NS}-row-last{background:var(--sel)}
+.${NS}-row-last .${NS}-row-name{font-weight:600}
 .${NS}-row-note{padding:8px 16px 8px 48px;border-top:1px solid var(--line)}
 .${NS}-readme .${NS}-box-head{gap:8px}
 .${NS}-about h2{font-size:16px;font-weight:600;margin:0 0 12px}

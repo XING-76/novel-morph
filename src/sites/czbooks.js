@@ -43,12 +43,16 @@ export const czbooks = {
     }));
   },
 
-  parseBook(doc) {
+  // Book page: the info box. Chapter page: only the title, from "【Title】Chapter … | 小說狂人"
+  parseBook(doc, siteTitle) {
     const title = doc
       .querySelector('.info h1.title')
       ?.textContent?.trim()
       .replace(/^《|》$/g, '');
-    if (!title) return null;
+    if (!title) {
+      const m = siteTitle.match(/^【(.+?)】/);
+      return m ? { title: m[1].trim(), author: '' } : null;
+    }
     const author = (doc.querySelector('.info .author')?.textContent || '').replace(/^\s*作者[:：]\s*/, '').trim();
     return { title, author };
   },
