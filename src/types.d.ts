@@ -69,6 +69,11 @@ export interface SiteAdapter {
   hosts: string[];
   /** true: the TOC is needed before parsing a chapter (prev / next or the chapter number depend on it) */
   needsToc: boolean;
+  /**
+   * true: a chapter's raw HTML can be parsed without the site's own scripts, so the next chapter can be fetched
+   * ahead and shown in place. Sites that rearrange the text with their scripts keep full page loads.
+   */
+  canPreload: boolean;
   isChapter(url: URL): boolean;
   /** The book page that lists its chapters (its URL is the book's indexUrl) */
   isIndex(url: URL): boolean;

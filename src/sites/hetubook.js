@@ -15,6 +15,8 @@ export const hetubook = {
   origin: ORIGIN,
   hosts: ['hetubook.com', 'www.hetubook.com'],
   needsToc: true,
+  // The raw HTML has its paragraphs shuffled until the site's script reorders them (see ready)
+  canPreload: false,
 
   isChapter: (url) => CHAPTER_RE.test(url.pathname),
 
