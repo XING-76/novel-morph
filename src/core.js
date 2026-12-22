@@ -4,11 +4,12 @@ import { safeJSON } from './util.js';
 export { NS };
 export const html = document.documentElement;
 export const STORE_KEY = `${NS}:settings`;
-/** @type {{enabled: boolean, theme: 'light' | 'dark', density: number, codeBlocks?: boolean}} */
+/** @type {{enabled: boolean, theme: 'light' | 'dark', density: number, skin: string, codeBlocks?: boolean}} */
 export const settings = {
   enabled: true,
   theme: 'dark',
   density: 2, // 0 off / 1 low / 2 medium / 3 high
+  skin: 'repo',
   ...safeJSON(localStorage.getItem(STORE_KEY)),
 };
 // Legacy setting: codeBlocks:false maps to "off"

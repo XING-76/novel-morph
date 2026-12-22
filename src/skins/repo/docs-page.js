@@ -1,15 +1,16 @@
-import { NS, html, settings, DENSITY_LABEL } from '../core.js';
-import { el, byId, icon } from '../util.js';
-import { BOSS_SOURCE } from '../fake/content.js';
-import { fakeMeta, fileName, tabTitle } from '../fake/meta.js';
-import { bindKeys } from '../keys.js';
+import { NS, html, settings, DENSITY_LABEL } from '../../core.js';
+import { el, byId, icon } from '../../util.js';
+import { BOSS_SOURCE } from '../../fake/content.js';
+import { fakeMeta, fileName } from '../../fake/meta.js';
+import { title } from './titles.js';
+import { bindKeys } from '../../keys.js';
 import { appBar, repoTabs } from './appbar.js';
-import { renderMarkdown } from './markdown.js';
-import { sourceTable } from './code.js';
+import { renderMarkdown } from '../../render/markdown.js';
+import { sourceTable } from '../../render/code.js';
 
-/** @typedef {import('../types.js').Chapter} Chapter */
-/** @typedef {import('../types.js').TocItem} TocItem */
-/** @typedef {import('../tab-guard.js').TabGuard} TabGuard */
+/** @typedef {import('../../types.js').Chapter} Chapter */
+/** @typedef {import('../../types.js').TocItem} TocItem */
+/** @typedef {import('../../tab-guard.js').TabGuard} TabGuard */
 
 /**
  * Replace the chapter page with the repository file view.
@@ -139,7 +140,7 @@ export function renderPage(data, toc, guard) {
     const info = byId(`${NS}-fileinfo`);
     if (info)
       info.textContent = on ? `${BOSS_SOURCE.split('\n').length} lines · 1.8 KB` : `${lineCount} lines · ${meta.size}`;
-    guard.set(tabTitle(indexUrl, chapterNumber, on));
+    guard.set(title({ view: 'chapter', indexUrl, n: chapterNumber, boss: on }));
   }
 
   bindKeys(data, setBoss, filter, guard);

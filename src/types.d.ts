@@ -31,6 +31,32 @@ export interface BookInfo {
 
 export type GetText = (url: string) => Promise<string>;
 
+type TabGuard = import('./tab-guard.js').TabGuard;
+
+/** What a tab title is for; every field comes from the URL, so titles can be computed at document-start */
+export type TitleContext =
+  | { view: 'chapter'; indexUrl: string; n: number; boss?: boolean }
+  | { view: 'index'; indexUrl: string }
+  | { view: 'cover' };
+
+/**
+ * One look (repository, webmail…). A skin owns everything visible: its stylesheet (which must define the colour
+ * variables the shared search overlay reads), favicon, tab titles and the three views.
+ */
+export interface Skin {
+  id: string;
+  css: string;
+  /** SVG markup */
+  favicon: string;
+  title(ctx: TitleContext): string;
+  /** Chapter page; also binds the shortcuts and the boss screen */
+  chapter(data: Chapter, toc: Promise<TocItem[]>, guard: TabGuard): void;
+  /** Book page listing the chapters */
+  index(indexUrl: string, toc: Promise<TocItem[]>, guard: TabGuard, book: BookInfo | null): void;
+  /** Any other page of a supported site */
+  cover(guard: TabGuard): void;
+}
+
 /**
  * One adapter per site. Everything except ready (which waits for the site's own JS to finish with the DOM)
  * is a pure function of the URL / Document / HTML passed in and never reads the global location, so the

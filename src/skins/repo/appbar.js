@@ -1,7 +1,7 @@
-import { NS } from '../core.js';
-import { el, icon } from '../util.js';
-import { toggleTheme } from '../keys.js';
-import { openSearch } from '../search/overlay.js';
+import { NS } from '../../core.js';
+import { el, icon } from '../../util.js';
+import { toggleTheme } from '../../keys.js';
+import { openSearch } from '../../search/overlay.js';
 
 /** Top bar shared by every morphed view @param {Array<Node | string | null>} crumbs */
 export function appBar(crumbs) {

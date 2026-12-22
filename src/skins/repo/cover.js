@@ -1,12 +1,12 @@
-import { NS } from '../core.js';
-import { el, icon, rng, hash, pick, shuffle } from '../util.js';
-import { TOPICS, TAGS } from '../fake/content.js';
-import { OWNER } from '../fake/meta.js';
-import { bindCoverKeys } from '../keys.js';
-import { openSearch } from '../search/overlay.js';
+import { NS } from '../../core.js';
+import { el, icon, rng, hash, pick, shuffle } from '../../util.js';
+import { TOPICS, TAGS } from '../../fake/content.js';
+import { OWNER } from '../../fake/meta.js';
+import { bindCoverKeys } from '../../keys.js';
+import { openSearch } from '../../search/overlay.js';
 import { appBar } from './appbar.js';
 
-/** @typedef {import('../tab-guard.js').TabGuard} TabGuard */
+/** @typedef {import('../../tab-guard.js').TabGuard} TabGuard */
 
 const LANG = { ai: ['Python', '#3572a5'], sw: ['TypeScript', '#3178c6'] };
 

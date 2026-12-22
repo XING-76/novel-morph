@@ -1,10 +1,7 @@
 import { NS, html, settings } from './core.js';
 import { injectStyle } from './style.js';
 import { createTabGuard } from './tab-guard.js';
-import { tabTitle, coverTitle, indexTitle } from './fake/meta.js';
-import { renderPage } from './render/page.js';
-import { renderCover } from './render/cover.js';
-import { renderIndex } from './render/repo-root.js';
+import { currentSkin } from './skins/index.js';
 import { siteOf } from './sites/index.js';
 import { getText } from './net.js';
 import { installSearchHotkey } from './search/overlay.js';
@@ -13,6 +10,8 @@ import { safeJSON } from './util.js';
 
 /** @typedef {import('./types.js').SiteAdapter} SiteAdapter */
 /** @typedef {import('./types.js').TocItem} TocItem */
+
+const skin = currentSkin();
 
 /** @param {string} indexUrl */
 const tocKey = (indexUrl) => `${NS}:toc:${indexUrl}`;
@@ -45,7 +44,7 @@ function bootChapter(site, url) {
   html.classList.toggle(`${NS}-on`, settings.enabled);
   const indexUrl = site.indexUrl(url);
   const guess = site.chapterNumber(url, cachedToc(indexUrl)) ?? 0;
-  const guard = createTabGuard(tabTitle(indexUrl, guess));
+  const guard = createTabGuard(skin.title({ view: 'chapter', indexUrl, n: guess }), skin.favicon);
   const toc = loadToc(site, indexUrl);
   toc.catch(() => {}); // the file tree reports the failure
 
@@ -62,8 +61,8 @@ function bootChapter(site, url) {
       if (!parsed || !parsed.lines.length) return giveUp();
       const tocIndex = site.needsToc ? site.chapterNumber(url, list) : null;
       const chapterNumber = site.needsToc ? (tocIndex ?? guess) : guess;
-      guard.set(tabTitle(indexUrl, chapterNumber));
-      renderPage({ ...parsed, chapterNumber, indexUrl, tocIndex }, toc, guard);
+      guard.set(skin.title({ view: 'chapter', indexUrl, n: chapterNumber }));
+      skin.chapter({ ...parsed, chapterNumber, indexUrl, tocIndex }, toc, guard);
     } catch (err) {
       console.warn('[ndb]', err);
       giveUp();
@@ -72,7 +71,7 @@ function bootChapter(site, url) {
 }
 
 html.dataset.ndbTheme = settings.theme;
-injectStyle();
+injectStyle(skin.css);
 installSearchHotkey();
 installShield(); // after installSearchHotkey: Ctrl+K is handled first, then events are kept from the site
 
@@ -84,13 +83,13 @@ installShield(); // after installSearchHotkey: Ctrl+K is handled first, then eve
 function bootIndex(site, url) {
   html.classList.toggle(`${NS}-on`, settings.enabled);
   const indexUrl = site.indexUrl(url);
-  const guard = createTabGuard(indexTitle(indexUrl));
+  const guard = createTabGuard(skin.title({ view: 'index', indexUrl }), skin.favicon);
   onDomReady(() => {
     try {
       const live = site.parseToc(document.documentElement.outerHTML, indexUrl);
       if (live.length) sessionStorage.setItem(tocKey(indexUrl), JSON.stringify(live));
       const toc = live.length ? Promise.resolve(live) : loadToc(site, indexUrl);
-      renderIndex(indexUrl, toc, guard, site.parseBook(document, guard.siteTitle()));
+      skin.index(indexUrl, toc, guard, site.parseBook(document, guard.siteTitle()));
     } catch (err) {
       console.warn('[ndb]', err);
       html.classList.remove(`${NS}-on`);
@@ -102,10 +101,10 @@ function bootIndex(site, url) {
 /** Every other page of a supported site (search results, home…): take over the tab and cover it */
 function bootCover() {
   html.classList.toggle(`${NS}-on`, settings.enabled);
-  const guard = createTabGuard(coverTitle());
+  const guard = createTabGuard(skin.title({ view: 'cover' }), skin.favicon);
   onDomReady(() => {
     try {
-      renderCover(guard);
+      skin.cover(guard);
     } catch (err) {
       console.warn('[ndb]', err);
       html.classList.remove(`${NS}-on`);
