@@ -14,6 +14,7 @@ A userscript that morphs web-novel chapter pages into a code-repository style do
 
 - **Chapter → docs page** — the chapter text is laid out as a Markdown document with code blocks, callouts, tables, terminal output and charts mixed in (density adjustable); the table of contents becomes a file tree with prev / next navigation and a file filter.
 - **Instant chapter changes** — on czbooks and haodoo the neighbouring chapters are fetched in the background, so `←` / `→`, prev / next and the file tree switch chapters without reloading the page (back / forward work as usual). hetubook keeps full page loads because its text is rearranged by the site's own script.
+- **Reading progress** — each book remembers the chapter and the paragraph where you stopped; reopening that chapter returns to the paragraph, opening an earlier chapter offers to continue, the book page marks the last opened file, and `Ctrl+K` lists recently read books before you type. Kept in Tampermonkey storage, so it is shared by every supported site.
 - **Code view** — `Esc` switches to a complete TypeScript source file that contains no novel text.
 - **Tab title & favicon** — replaced from the moment the page starts loading, so the original title never flashes.
 - **Book page → repository root** — the book page becomes a file list whose `docs/` folder holds one file per chapter, with a generated README and the book's title and author in the About column; click a file to open that chapter, `/` filters the files.
@@ -122,6 +123,7 @@ scripts/
 src/
   main.js          boot: detect site and page kind, take over the tab, render
   nav.js           preload neighbouring chapters and switch chapters in place
+  progress.js      reading progress and recently read books
   sites/           one adapter per site: chapter detection, text / TOC parsing, search, first chapter
   skins/           one folder per look; repo/ = docs page, repository root for book pages, cover for other pages, its styles and tab titles
   render/          Markdown filler blocks and syntax highlighting shared by every look

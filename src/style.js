@@ -1,11 +1,14 @@
 import { NS } from './core.js';
 
-// Rules that do not depend on the look: hide the original page while morphed, and the search overlay (shared by
+// Rules that do not depend on the look: hide the original page while morphed, the resume prompt and the search overlay (shared by
 // every look; it reads the colour variables each skin defines on html.${NS}-on and #${NS}-sq).
 const BASE = `
 html.${NS}-on body > *:not(#${NS}-root):not(#${NS}-sq){display:none!important}
 html.${NS}-on > *:not(head):not(body):not(#${NS}-sq){display:none!important}
 html:not(.${NS}-on) #${NS}-root{display:none!important}
+#${NS}-root .${NS}-toast{position:fixed;right:24px;bottom:24px;z-index:10;display:flex;align-items:center;gap:6px;padding:10px 12px 10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg-subtle);color:var(--fg);font-size:13px;box-shadow:0 8px 24px #0003}
+#${NS}-root .${NS}-toast a{color:var(--accent)!important;font-weight:600}
+#${NS}-root .${NS}-toast button{border:0;background:transparent;color:var(--muted);font-size:16px;line-height:1;padding:0 4px;cursor:pointer}
 #${NS}-sq{position:fixed;inset:0;z-index:2147483647;color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",Helvetica,Arial,sans-serif;text-align:left}
 #${NS}-sq[hidden]{display:none!important}
 #${NS}-sq *{box-sizing:border-box}

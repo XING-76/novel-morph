@@ -3,6 +3,7 @@ import { injectStyle } from './style.js';
 import { createTabGuard } from './tab-guard.js';
 import { currentSkin } from './skins/index.js';
 import { createChapterNav } from './nav.js';
+import { trackChapter } from './progress.js';
 import { siteOf } from './sites/index.js';
 import { getText } from './net.js';
 import { installSearchHotkey } from './search/overlay.js';
@@ -12,6 +13,7 @@ import { safeJSON } from './util.js';
 /** @typedef {import('./types.js').SiteAdapter} SiteAdapter */
 /** @typedef {import('./types.js').TocItem} TocItem */
 /** @typedef {import('./types.js').ParsedChapter} ParsedChapter */
+/** @typedef {import('./types.js').Chapter} Chapter */
 
 const skin = currentSkin();
 
@@ -36,8 +38,19 @@ async function loadToc(site, indexUrl) {
 
 /** @param {() => void} fn */
 function onDomReady(fn) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
-  else fn();
+  if (document.readyState !== 'loading') return fn();
+  // DOMContentLoaded alone has been seen not to arrive now and then (the view never rendered, no error),
+  // so the load event and a readyState poll back it up; whichever comes first runs fn, once
+  let done = false;
+  const run = () => {
+    if (done) return;
+    done = true;
+    clearInterval(poll);
+    fn();
+  };
+  const poll = setInterval(() => document.readyState !== 'loading' && run(), 250);
+  document.addEventListener('DOMContentLoaded', run, { once: true });
+  window.addEventListener('load', run, { once: true });
 }
 
 /** @param {SiteAdapter} site @param {URL} url */
@@ -75,7 +88,12 @@ function bootChapter(site, url) {
       const data = toChapter(url, parsed, list, guess);
       guard.set(skin.title({ view: 'chapter', indexUrl, n: data.chapterNumber }));
       skin.chapter(data, toc, guard);
-      if (site.canPreload) createChapterNav({ site, skin, guard, indexUrl, toc, toChapter }).started(data);
+      const book = site.parseBook(document, guard.siteTitle());
+      trackChapter(site.id, data, book, true);
+      if (site.canPreload) {
+        const onShow = (/** @type {Chapter} */ next) => trackChapter(site.id, next, book, false);
+        createChapterNav({ site, skin, guard, indexUrl, toc, toChapter, onShow }).started(data);
+      }
     } catch (err) {
       console.warn('[ndb]', err);
       giveUp();
