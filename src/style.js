@@ -119,6 +119,33 @@ html.${NS}-boss-on .${NS}-source{display:block}
 .${NS}-topic{padding:0 10px;border-radius:2em;background:var(--sel);color:var(--accent);font-size:12px;font-weight:500;line-height:22px}
 .${NS}-repo-meta{display:flex;align-items:center;gap:4px 16px;font-size:12px}
 .${NS}-lang-dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.${NS}-rr{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:24px;max-width:1280px;margin:0 auto;padding:24px;box-sizing:border-box}
+.${NS}-rr-title{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:16px}
+.${NS}-rr-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.${NS}-rr-filter{width:240px;margin:0}
+.${NS}-btn-primary{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;background:#1f883d;color:#fff;font-weight:600;font-size:14px}
+.${NS}-files{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:24px}
+.${NS}-files-head{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--line)}
+.${NS}-rows{list-style:none;margin:0;padding:0}
+.${NS}-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 110px;gap:16px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.${NS}-rows > .${NS}-row:first-child{border-top:0}
+.${NS}-row:hover{background:var(--bg-subtle)}
+.${NS}-row-dir{cursor:pointer}
+.${NS}-row-closed .${NS}-ico:first-child{transform:rotate(-90deg)}
+.${NS}-row-name{display:flex;align-items:center;gap:8px;min-width:0;color:var(--fg)!important}
+.${NS}-row-name > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.${NS}-row-name .${NS}-ico{color:var(--muted)}
+.${NS}-row-ago{text-align:right;font-size:12px}
+.${NS}-row-wrap{display:block}
+.${NS}-rows-nested .${NS}-row-name{padding-left:32px}
+.${NS}-row-note{padding:8px 16px 8px 48px;border-top:1px solid var(--line)}
+.${NS}-readme .${NS}-box-head{gap:8px}
+.${NS}-about h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.${NS}-about p{margin:0 0 12px}
+.${NS}-about-list{list-style:none;margin:12px 0 24px;padding:0}
+.${NS}-about-list li{display:flex;align-items:center;gap:8px;margin:6px 0}
+.${NS}-langbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+@media (max-width:1012px){.${NS}-rr{grid-template-columns:minmax(0,1fr)}.${NS}-about{display:none}.${NS}-rr-filter{width:160px}}
 .${NS}-md h3{font-size:1.25em;font-weight:600;line-height:1.25;margin:24px 0 16px}
 .${NS}-md ul,.${NS}-md ol{margin:0 0 16px;padding-left:2em;list-style:disc}
 .${NS}-md ol{list-style:decimal}

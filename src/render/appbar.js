@@ -20,3 +20,25 @@ export function appBar(crumbs) {
     el('span', { class: `${NS}-avatar` }, 'D'),
   ]);
 }
+
+/** Repository tab row; Code is the active tab */
+export function repoTabs() {
+  return el('nav', { class: `${NS}-tabs` }, [
+    tab('code', 'Code', null, true),
+    tab('issue', 'Issues', 12),
+    tab('pr', 'Pull requests', 3),
+    tab('play', 'Actions'),
+    tab('book', 'Wiki'),
+    tab('shield', 'Security'),
+    tab('graph', 'Insights'),
+  ]);
+}
+
+/** @param {string} ico @param {string} label @param {number | null} [count] @param {boolean} [active] */
+function tab(ico, label, count = null, active = false) {
+  return el('span', { class: active ? `${NS}-tab-on` : '' }, [
+    icon(ico),
+    ` ${label}`,
+    count != null ? el('span', { class: `${NS}-counter` }, String(count)) : null,
+  ]);
+}

@@ -12,6 +12,7 @@ import { NS, html } from './core.js';
 
 const BLOCKED = ['wheel', 'mousewheel', 'DOMMouseScroll', 'scroll', 'touchstart', 'touchmove', 'touchend'];
 const KEYS = ['keydown', 'keyup', 'keypress'];
+const POINTER = ['click', 'auxclick', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'];
 
 /** @type {((e: KeyboardEvent) => void) | null} This script's shortcut handler, called from here while morphed */
 let keyHandler = null;
@@ -48,6 +49,24 @@ export function installShield() {
     );
     // Typing in our own UI: let the event reach our input, then stop it while bubbling at document
     // (registered before the site's listeners)
+    document.addEventListener(type, (e) => {
+      if (active() && inOurUi(e.target)) e.stopImmediatePropagation();
+    });
+  }
+  // Sites hook link clicks (ad scripts that cancel the navigation and tear the page apart, for example).
+  // Links in the morphed view carry no handlers of their own, so stop their clicks at window: the browser
+  // still follows the link because the default action is untouched. Other clicks in our UI reach our own
+  // handlers first and are then stopped at document, before the site's delegated listeners.
+  for (const type of POINTER) {
+    window.addEventListener(
+      type,
+      (e) => {
+        if (active() && e.target instanceof Element && e.target.closest(`#${NS}-root a[href]`)) {
+          e.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
     document.addEventListener(type, (e) => {
       if (active() && inOurUi(e.target)) e.stopImmediatePropagation();
     });

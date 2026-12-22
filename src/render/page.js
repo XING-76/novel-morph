@@ -3,7 +3,7 @@ import { el, byId, icon } from '../util.js';
 import { BOSS_SOURCE } from '../fake/content.js';
 import { fakeMeta, fileName, tabTitle } from '../fake/meta.js';
 import { bindKeys } from '../keys.js';
-import { appBar } from './appbar.js';
+import { appBar, repoTabs } from './appbar.js';
 import { renderMarkdown } from './markdown.js';
 import { sourceTable } from './code.js';
 
@@ -40,16 +40,7 @@ export function renderPage(data, toc, guard) {
       el('span', { class: `${NS}-muted` }, ' / '),
       el('a', { href: data.indexUrl, class: `${NS}-strong` }, repo.slug),
     ]),
-    // Repo tabs
-    el('nav', { class: `${NS}-tabs` }, [
-      tab('code', 'Code', null, true),
-      tab('issue', 'Issues', 12),
-      tab('pr', 'Pull requests', 3),
-      tab('play', 'Actions'),
-      tab('book', 'Wiki'),
-      tab('shield', 'Security'),
-      tab('graph', 'Insights'),
-    ]),
+    repoTabs(),
     el('div', { class: `${NS}-layout` }, [
       // File tree
       el('aside', { class: `${NS}-side` }, [
@@ -189,13 +180,4 @@ function treeDir(name) {
 /** @param {string} name */
 function treeFile(name) {
   return el('li', {}, el('span', { class: `${NS}-file-indent` }, [icon('file'), ` ${name}`]));
-}
-
-/** @param {string} ico @param {string} label @param {number | null} [count] @param {boolean} [active] */
-function tab(ico, label, count = null, active = false) {
-  return el('span', { class: active ? `${NS}-tab-on` : '' }, [
-    icon(ico),
-    ` ${label}`,
-    count != null ? el('span', { class: `${NS}-counter` }, String(count)) : null,
-  ]);
 }

@@ -1,9 +1,10 @@
 import { NS, html, settings } from './core.js';
 import { injectStyle } from './style.js';
 import { createTabGuard } from './tab-guard.js';
-import { tabTitle, coverTitle } from './fake/meta.js';
+import { tabTitle, coverTitle, indexTitle } from './fake/meta.js';
 import { renderPage } from './render/page.js';
 import { renderCover } from './render/cover.js';
+import { renderIndex } from './render/repo-root.js';
 import { siteOf } from './sites/index.js';
 import { getText } from './net.js';
 import { installSearchHotkey } from './search/overlay.js';
@@ -75,7 +76,30 @@ injectStyle();
 installSearchHotkey();
 installShield(); // after installSearchHotkey: Ctrl+K is handled first, then events are kept from the site
 
-/** Every other page of a supported site (book page, search results, home…): take over the tab and cover it */
+/**
+ * Book page: show it as the repository root. The chapter list is read from the page itself (no extra request) and
+ * cached for the chapter pages; if the live page yields nothing, fall back to fetching it.
+ * @param {SiteAdapter} site @param {URL} url
+ */
+function bootIndex(site, url) {
+  html.classList.toggle(`${NS}-on`, settings.enabled);
+  const indexUrl = site.indexUrl(url);
+  const guard = createTabGuard(indexTitle(indexUrl));
+  onDomReady(() => {
+    try {
+      const live = site.parseToc(document.documentElement.outerHTML, indexUrl);
+      if (live.length) sessionStorage.setItem(tocKey(indexUrl), JSON.stringify(live));
+      const toc = live.length ? Promise.resolve(live) : loadToc(site, indexUrl);
+      renderIndex(indexUrl, toc, guard, site.parseBook(document, guard.siteTitle()));
+    } catch (err) {
+      console.warn('[ndb]', err);
+      html.classList.remove(`${NS}-on`);
+      guard.stop();
+    }
+  });
+}
+
+/** Every other page of a supported site (search results, home…): take over the tab and cover it */
 function bootCover() {
   html.classList.toggle(`${NS}-on`, settings.enabled);
   const guard = createTabGuard(coverTitle());
@@ -93,4 +117,5 @@ function bootCover() {
 const url = new URL(location.href);
 const site = siteOf(url);
 if (site?.isChapter(url)) bootChapter(site, url);
+else if (site?.isIndex(url)) bootIndex(site, url);
 else if (site) bootCover();
