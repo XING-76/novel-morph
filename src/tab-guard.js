@@ -3,10 +3,9 @@ import { settings } from './core.js';
 /**
  * Take over the tab title and favicon. Starts at document-start; any <title> / icon the site writes later is
  * replaced at once. When the morph is turned off, the site's own title and icon are restored.
- * @param {string} initialTitle
+ * @param {string} initialTitle @param {string} svg Favicon markup (from the active skin)
  */
-export function createTabGuard(initialTitle) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#1f2328"/><path d="M11 12l-4 4 4 4M21 12l4 4-4 4M18 10l-4 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+export function createTabGuard(initialTitle, svg) {
   const ourIcon = document.createElement('link');
   ourIcon.rel = 'icon';
   ourIcon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
