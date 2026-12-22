@@ -1,14 +1,14 @@
-import { NS } from '../core.js';
-import { el, icon, rng, pick, hex } from '../util.js';
-import { COMMIT_MSGS, TAGS } from '../fake/content.js';
-import { repoOf, topicOf, fileName, fileDate } from '../fake/meta.js';
-import { bindCoverKeys } from '../keys.js';
+import { NS } from '../../core.js';
+import { el, icon, rng, pick, hex } from '../../util.js';
+import { COMMIT_MSGS, TAGS } from '../../fake/content.js';
+import { repoOf, topicOf, fileName, fileDate } from '../../fake/meta.js';
+import { bindCoverKeys } from '../../keys.js';
 import { appBar, repoTabs } from './appbar.js';
-import { badges, codeBlock } from './markdown.js';
+import { badges, codeBlock } from '../../render/markdown.js';
 
-/** @typedef {import('../types.js').TocItem} TocItem */
-/** @typedef {import('../types.js').BookInfo} BookInfo */
-/** @typedef {import('../tab-guard.js').TabGuard} TabGuard */
+/** @typedef {import('../../types.js').TocItem} TocItem */
+/** @typedef {import('../../types.js').BookInfo} BookInfo */
+/** @typedef {import('../../tab-guard.js').TabGuard} TabGuard */
 
 /**
  * Show a book page as the repository root: a file list whose docs/ folder holds one file per chapter, a README with

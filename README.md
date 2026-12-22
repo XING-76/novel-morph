@@ -121,12 +121,13 @@ scripts/
 src/
   main.js          boot: detect site and page kind, take over the tab, render
   sites/           one adapter per site: chapter detection, text / TOC parsing, search, first chapter
-  render/          docs page, repository root for book pages, cover for other pages, Markdown filler blocks, syntax highlighting
+  skins/           one folder per look; repo/ = docs page, repository root for book pages, cover for other pages, its styles and tab titles
+  render/          Markdown filler blocks and syntax highlighting shared by every look
   search/          cross-site search, grouping, search overlay
   fake/            topics, code, tables and other filler material
   shield.js        keeps the site's scroll / wheel / key handlers out while morphed
   tab-guard.js     tab title and favicon takeover
-  style.js         styles
+  style.js         look-independent styles (hiding the original page, search overlay)
 ```
 
 ### Adding a site

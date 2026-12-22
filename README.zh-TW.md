@@ -129,12 +129,13 @@ scripts/
 src/
   main.js          啟動：判斷網站與頁面種類、接管分頁、渲染
   sites/           每個網站一個 adapter：判斷章節頁、解析正文 / 目錄、搜尋、找第一章
-  render/          文件頁、書頁的 repo 根目錄、其他頁的覆蓋畫面、Markdown 混入區塊、程式碼上色
+  skins/           每種外觀一個資料夾；repo/ ＝文件頁、書頁的 repo 根目錄、其他頁的覆蓋畫面、樣式與分頁標題
+  render/          各外觀共用的 Markdown 混入區塊與程式碼上色
   search/          跨站搜尋、同書分組、搜尋浮層
   fake/            偽裝用的主題、程式碼、表格等素材
   shield.js        攔下原網站的捲動 / 滾輪 / 鍵盤事件
   tab-guard.js     分頁標題與 favicon 接管
-  style.js         樣式
+  style.js         與外觀無關的樣式（隱藏原頁、搜尋浮層）
 ```
 
 新增網站：在 `src/sites/` 加一個 adapter（介面見 `src/types.d.ts` 的 `SiteAdapter`），登記到 `src/sites/index.js`，並在 `scripts/header.mjs` 加上 `@match` / `@connect`。

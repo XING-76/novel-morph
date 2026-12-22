@@ -45,21 +45,5 @@ export function fakeMeta(data) {
   };
 }
 
-/** @param {string} indexUrl @param {number} n @param {boolean} [code] Tab title; derived from the URL alone so it is available at document-start */
-export function tabTitle(indexUrl, n, code = false) {
-  const { slug, owner, seed } = repoOf(indexUrl);
-  const path = code ? 'src/cache/lru.ts' : `docs/${fileName(n, seed)}`;
-  return `${slug}/${path} at main · ${owner}/${slug}`;
-}
-
 /** Date of chapter n's file, shared by the docs page and the repository root @param {number} n */
 export const fileDate = (n) => new Date(Date.UTC(2025, 0, 1) + n * 3 * 86400000).toISOString().slice(0, 10);
-
-/** Tab title for the book page shown as the repository root @param {string} indexUrl */
-export function indexTitle(indexUrl) {
-  const { owner, slug } = repoOf(indexUrl);
-  return `${owner}/${slug}`;
-}
-
-/** Tab title for the cover shown over non-chapter pages */
-export const coverTitle = () => `Repositories · ${OWNER}`;
