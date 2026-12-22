@@ -1,0 +1,33 @@
+# The squash commit on main takes the PR title, so the title has to follow the commit rules:
+# "<Type>: [#<issue>] <summary>" with a capitalized type (the lowercase in-branch types are for
+# work-in-progress commits that get squashed away). Reruns when the title is edited.
+# The release PR opened by the changesets action is the one exception: it has no issue, and since it is
+# opened with GITHUB_TOKEN it does not trigger workflows anyway (its title is set in release.yml).
+
+name: PR title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: github.head_ref != 'changeset-release/main'
+
+    steps:
+      - name: Check title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if printf '%s' "$TITLE" | grep -qE '^(Feature|Bug|Refactor|Perf|Chore|Docs): \[#[0-9]+\] .+'; then
+            echo "OK: $TITLE"
+          else
+            echo "::error::PR title must be '<Type>: [#<issue>] <summary>' with Type one of Feature, Bug, Refactor, Perf, Chore, Docs (got: $TITLE)"
+            exit 1
+          fi

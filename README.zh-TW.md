@@ -106,7 +106,7 @@ Git hooks（husky，`npm ci` 時自動安裝）：pre-commit 檢查 staged 檔�
 
 1. 開 issue，標題 `<Type>: <英文主旨>`，Type 為 `Feature`、`Bug`、`Refactor`、`Perf`、`Chore`、`Docs` 之一。
 2. 從 `main` 開分支 `<type>/<issue>-<slug>`，例如 `feature/12-reading-progress`（type 小寫、不用 `#`）。
-3. PR 只放一顆 commit，subject 就是 PR 標題 `<Type>: [#<issue>] <英文主旨>`，body 最多三行 bullet；要修改就 amend 後 force-push，不要疊 commit。
+3. PR 只放一顆 commit，subject 就是 PR 標題 `<Type>: [#<issue>] <英文主旨>`，body 最多三行 bullet（CI 的 PR 標題檢查會驗證格式）；要修改就 amend 後 force-push，不要疊 commit。
 4. PR 內文分 Changes、Type、Related issue（`Closes #<issue>`）、How to test。
 5. CI 綠燈後用 **Squash and merge** 合併，`main` 上的 commit 會是 `<Type>: [#<issue>] <主旨> (#<PR>)`。
 

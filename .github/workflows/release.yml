@@ -43,8 +43,8 @@ jobs:
         uses: changesets/action@v2
         with:
           version-script: npm run version-packages
-          pr-title: 'chore: release new version'
-          commit-message: 'chore: release new version'
+          pr-title: 'Chore: release new version'
+          commit-message: 'Chore: release new version'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
