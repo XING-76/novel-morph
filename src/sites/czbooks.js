@@ -12,6 +12,7 @@ export const czbooks = {
   origin: ORIGIN,
   hosts: ['czbooks.net'],
   needsToc: false,
+  canPreload: true,
 
   // /n/<book>/<chapter>
   isChapter: (url) => /^\/n\/[^/]+\/[^/]+/.test(url.pathname),

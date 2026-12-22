@@ -22,6 +22,18 @@ export const setShieldKeyHandler = (fn) => {
   keyHandler = fn;
 };
 
+/**
+ * Optional handler for plain clicks on links in the morphed view, run before the click is stopped; it may call
+ * preventDefault to open the link in place
+ * @type {((e: MouseEvent, link: HTMLAnchorElement) => void) | null}
+ */
+let linkHandler = null;
+
+/** @param {(e: MouseEvent, link: HTMLAnchorElement) => void} fn */
+export const setShieldLinkHandler = (fn) => {
+  linkHandler = fn;
+};
+
 const active = () => html.classList.contains(`${NS}-on`);
 
 /** Whether the event happened inside this script's own UI (file filter, search overlay) @param {EventTarget | null} t */
@@ -61,9 +73,10 @@ export function installShield() {
     window.addEventListener(
       type,
       (e) => {
-        if (active() && e.target instanceof Element && e.target.closest(`#${NS}-root a[href]`)) {
-          e.stopImmediatePropagation();
-        }
+        const link = active() && e.target instanceof Element ? e.target.closest(`#${NS}-root a[href]`) : null;
+        if (!(link instanceof HTMLAnchorElement)) return;
+        if (type === 'click') linkHandler?.(/** @type {MouseEvent} */ (e), link);
+        e.stopImmediatePropagation();
       },
       true,
     );

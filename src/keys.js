@@ -5,6 +5,16 @@ import { setShieldKeyHandler } from './shield.js';
 /** @typedef {import('./types.js').Chapter} Chapter */
 /** @typedef {import('./tab-guard.js').TabGuard} TabGuard */
 
+/** How ← / → open a chapter: a full page load unless in-place navigation takes over @type {(url: string) => void} */
+let navigate = (url) => {
+  location.href = url;
+};
+
+/** @param {(url: string) => void} fn */
+export const setChapterNavigator = (fn) => {
+  navigate = fn;
+};
+
 /**
  * @param {Chapter} data @param {(on: boolean) => void} setBoss @param {HTMLInputElement} filter
  * @param {TabGuard} guard
@@ -21,8 +31,8 @@ export function bindKeys(data, setBoss, filter, guard) {
     if (isRestoreKey(e)) return toggleEnabled(e, guard);
     if (!settings.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') setBoss(!html.classList.contains(`${NS}-boss-on`));
-    else if (e.key === 'ArrowLeft' && data.prev) location.href = data.prev;
-    else if (e.key === 'ArrowRight' && data.next) location.href = data.next;
+    else if (e.key === 'ArrowLeft' && data.prev) navigate(data.prev);
+    else if (e.key === 'ArrowRight' && data.next) navigate(data.next);
     else if (e.key === '/') filter.focus();
     else if (e.key === 't' || e.key === 'T') toggleTheme();
     else if (e.key === 'c' || e.key === 'C') {
@@ -60,10 +70,16 @@ export function bindCoverKeys(guard, filter = null) {
   install(onKey);
 }
 
+/** @type {((e: KeyboardEvent) => void) | null} */
+let installed = null;
+
 /** @param {(e: KeyboardEvent) => void} onKey */
 function install(onKey) {
   // While the page is morphed, shield stops key events at window and calls this handler itself;
-  // with the original site restored (Alt+Shift+B) this listener takes over
+  // with the original site restored (Alt+Shift+B) this listener takes over.
+  // A view rendered again (in-place chapter change) replaces the previous handler instead of adding one
+  if (installed) document.removeEventListener('keydown', installed, true);
+  installed = onKey;
   document.addEventListener('keydown', onKey, true);
   setShieldKeyHandler(onKey);
 }
@@ -75,6 +91,13 @@ const isRestoreKey = (e) => e.altKey && e.shiftKey && e.code === 'KeyB';
 function toggleEnabled(e, guard) {
   settings.enabled = !settings.enabled;
   save();
+  // After an in-place chapter change the hidden original page still holds the first chapter: reload so the
+  // original site shows the chapter in the address bar
+  if (!settings.enabled && history.state?.ndbChapter && history.state.ndbChapter !== history.state.ndbFirst) {
+    e.preventDefault();
+    location.reload();
+    return;
+  }
   html.classList.toggle(`${NS}-on`, settings.enabled);
   guard.sync();
   e.preventDefault();

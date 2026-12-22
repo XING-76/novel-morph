@@ -33,6 +33,7 @@ export const haodoo = {
   origin: ORIGIN,
   hosts: ['haodoo.net', 'www.haodoo.net'],
   needsToc: true,
+  canPreload: true,
 
   isChapter: (url) => (readerParams(url)?.n ?? 0) >= 1,
 
