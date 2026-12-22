@@ -1,5 +1,7 @@
-# Same checks as .husky/pre-push: lint → format → typecheck → build.
-# The whole run takes under a minute, so one job and no dist cache.
+# Same checks as .husky/pre-push: lint → format → typecheck → build. On pull requests the PR title is checked
+# first: the squash commit on main takes the PR title, so it has to read "<Type>: [#<issue>] <summary>" with a
+# capitalized type. Editing the title reruns the whole job, which is fine since a run takes under a minute.
+# One job and no dist cache for the same reason.
 # There are no runtime dependencies (everything is a devDependency), so no npm audit.
 # The built userscript is uploaded as an artifact, so a PR can be installed and tried directly.
 
@@ -10,6 +12,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, edited, reopened, synchronize]
   workflow_dispatch:
 
 # A newer push to the same ref makes the older run pointless.
@@ -27,6 +30,19 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      # The release PR opened by the changesets action has no issue; it is titled in release.yml
+      - name: PR title
+        if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if printf '%s' "$TITLE" | grep -qE '^(Feature|Bug|Refactor|Perf|Chore|Docs): \[#[0-9]+\] .+'; then
+            echo "OK: $TITLE"
+          else
+            echo "::error::PR title must be '<Type>: [#<issue>] <summary>' with Type one of Feature, Bug, Refactor, Perf, Chore, Docs (got: $TITLE)"
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
