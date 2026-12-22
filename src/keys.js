@@ -36,17 +36,24 @@ export function bindKeys(data, setBoss, filter, guard) {
   install(onKey);
 }
 
-/** Keys on the cover shown over non-chapter pages: only the theme and the original-page toggle @param {TabGuard} guard */
-export function bindCoverKeys(guard) {
+/**
+ * Keys on views without a chapter (cover, repository root): theme, original-page toggle and `/` for the file filter
+ * @param {TabGuard} guard @param {HTMLInputElement | null} [filter]
+ */
+export function bindCoverKeys(guard, filter = null) {
   /** @param {KeyboardEvent} e */
   const onKey = (e) => {
     if (isSearchOpen()) return;
     const t = /** @type {HTMLElement | null} */ (e.target);
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+      if (e.key === 'Escape') t.blur();
+      return;
+    }
     if (isRestoreKey(e)) return toggleEnabled(e, guard);
     if (!settings.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key !== 't' && e.key !== 'T') return;
-    toggleTheme();
+    if (e.key === '/' && filter) filter.focus();
+    else if (e.key === 't' || e.key === 'T') toggleTheme();
+    else return;
     e.preventDefault();
     e.stopPropagation();
   };

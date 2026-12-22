@@ -34,7 +34,7 @@ export function fakeMeta(data) {
     file: fileName(n, repo.seed),
     title: `${PREFIX[Math.floor(r() * PREFIX.length)]}${topic}（Part ${n}）`,
     tags: [...new Set([0, 1, 2].map(() => pick(r, TAGS[domain])))],
-    date: new Date(Date.UTC(2025, 0, 1) + n * 3 * 86400000).toISOString().slice(0, 10),
+    date: fileDate(n),
     commit: {
       sha: hex(repo.seed + n),
       msg: COMMIT_MSGS[Math.floor(r() * COMMIT_MSGS.length)],
@@ -50,6 +50,15 @@ export function tabTitle(indexUrl, n, code = false) {
   const { slug, owner, seed } = repoOf(indexUrl);
   const path = code ? 'src/cache/lru.ts' : `docs/${fileName(n, seed)}`;
   return `${slug}/${path} at main · ${owner}/${slug}`;
+}
+
+/** Date of chapter n's file, shared by the docs page and the repository root @param {number} n */
+export const fileDate = (n) => new Date(Date.UTC(2025, 0, 1) + n * 3 * 86400000).toISOString().slice(0, 10);
+
+/** Tab title for the book page shown as the repository root @param {string} indexUrl */
+export function indexTitle(indexUrl) {
+  const { owner, slug } = repoOf(indexUrl);
+  return `${owner}/${slug}`;
 }
 
 /** Tab title for the cover shown over non-chapter pages */

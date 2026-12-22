@@ -5,6 +5,7 @@ import { absUrl } from './common.js';
 
 const ORIGIN = 'https://hetubook.com';
 const CHAPTER_RE = /^\/(book2?)\/(\d+)\/\d+\.html$/;
+const INDEX_RE = /^\/(book2?)\/(\d+)\/index\.html$/;
 const READY_TIMEOUT_MS = 5000;
 
 /** @type {SiteAdapter} */
@@ -17,8 +18,10 @@ export const hetubook = {
 
   isChapter: (url) => CHAPTER_RE.test(url.pathname),
 
+  isIndex: (url) => INDEX_RE.test(url.pathname),
+
   indexUrl(url) {
-    const m = url.pathname.match(CHAPTER_RE);
+    const m = url.pathname.match(CHAPTER_RE) || url.pathname.match(INDEX_RE);
     return m ? `${url.origin}/${m[1]}/${m[2]}/index.html` : url.href;
   },
 
@@ -79,6 +82,14 @@ export const hetubook = {
       title: (a.getAttribute('title') || a.textContent || '').trim(),
       url: absUrl(a.getAttribute('href'), indexUrl) || '',
     }));
+  },
+
+  parseBook(doc) {
+    const info = doc.querySelector('.book_info');
+    const title = info?.querySelector('h2')?.textContent?.trim();
+    if (!info || !title) return null;
+    const line = [...info.querySelectorAll(':scope > div')].find((d) => /^\s*作者[:：]/.test(d.textContent || ''));
+    return { title, author: (line?.textContent || '').replace(/^\s*作者[:：]\s*/, '').trim() };
   },
 
   async firstChapter(bookUrl, get) {

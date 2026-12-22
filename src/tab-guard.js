@@ -59,6 +59,8 @@ export function createTabGuard(initialTitle) {
       sync();
     },
     sync,
+    /** The site's own title, captured before it was replaced */
+    siteTitle: () => siteTitle,
     /** Not a chapter page: let go completely */
     stop() {
       active = false;

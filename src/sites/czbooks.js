@@ -16,6 +16,8 @@ export const czbooks = {
   // /n/<book>/<chapter>
   isChapter: (url) => /^\/n\/[^/]+\/[^/]+/.test(url.pathname),
 
+  isIndex: (url) => /^\/n\/[^/]+\/?$/.test(url.pathname),
+
   // The book's TOC page /n/<book>
   indexUrl: (url) => new URL(url.pathname.split('/').slice(0, 3).join('/'), url.origin).href,
 
@@ -38,6 +40,16 @@ export const czbooks = {
       title: (a.textContent || '').trim(),
       url: absUrl(a.getAttribute('href'), indexUrl) || '',
     }));
+  },
+
+  parseBook(doc) {
+    const title = doc
+      .querySelector('.info h1.title')
+      ?.textContent?.trim()
+      .replace(/^《|》$/g, '');
+    if (!title) return null;
+    const author = (doc.querySelector('.info .author')?.textContent || '').replace(/^\s*作者[:：]\s*/, '').trim();
+    return { title, author };
   },
 
   async firstChapter(bookUrl, get) {
