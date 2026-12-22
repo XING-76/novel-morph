@@ -15,6 +15,7 @@ A userscript that morphs web-novel chapter pages into a code-repository style do
 - **Chapter → docs page** — the chapter text is laid out as a Markdown document with code blocks, callouts, tables, terminal output and charts mixed in (density adjustable); the table of contents becomes a file tree with prev / next navigation and a file filter.
 - **Code view** — `Esc` switches to a complete TypeScript source file that contains no novel text.
 - **Tab title & favicon** — replaced from the moment the page starts loading, so the original title never flashes.
+- **Every page covered** — book pages, search results, category and home pages show a neutral repository list instead of the site, with search and `Alt+Shift+B` to view the original.
 - **Cross-site search** — `Ctrl+K` searches every supported site at once, groups the same book into one row with its source count, and opens the first chapter directly.
 - **Consistent behavior** — while the morphed view is shown, the site's own wheel paging and keyboard shortcuts are blocked, so every site behaves the same.
 - **Auto update** — installs from GitHub Releases update themselves through Tampermonkey.
@@ -91,7 +92,10 @@ The build writes `dist/novel-morph.user.js` (install it in Tampermonkey to try l
 | `typecheck`               | `tsc` checks `src/` through JSDoc (no emit)                                             |
 | `build`                   | Bundle `src/main.js` with rolldown and prepend the header generated from `package.json` |
 | `verify`                  | All of the above, in order                                                              |
+| `dev`                     | Rebuild on every change and open a local launcher for manual testing (see below)        |
 | `changeset`               | Add a user-facing change note (see [Releasing](#releasing))                             |
+
+Manual testing: `npm run dev` rebuilds on every change and opens a launcher at `http://localhost:5175` with test links for every supported site, the dev script status and the latest build time. Set up once from the launcher: enable "Allow access to file URLs" for Tampermonkey in `chrome://extensions`, install the dev loader, and turn off the released script while testing. After a rebuild, reload the tab.
 
 Git hooks (husky, installed by `npm ci`): **pre-commit** checks formatting and lint on staged files; **commit-msg** enforces `<type>: <summary>` (no scope, no trailers, English only); **pre-push** runs `npm run verify`, the same as CI.
 
@@ -114,9 +118,9 @@ scripts/
   build.mjs        rolldown bundle; writes .user.js and the header-only .meta.js
   header.mjs       userscript metadata (@match / @connect / @grant…)
 src/
-  main.js          boot: detect site and chapter page, take over the tab, render
+  main.js          boot: detect site and page kind, take over the tab, render
   sites/           one adapter per site: chapter detection, text / TOC parsing, search, first chapter
-  render/          docs page, Markdown filler blocks, syntax highlighting
+  render/          docs page, cover for other pages, Markdown filler blocks, syntax highlighting
   search/          cross-site search, grouping, search overlay
   fake/            topics, code, tables and other filler material
   shield.js        keeps the site's scroll / wheel / key handlers out while morphed

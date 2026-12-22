@@ -13,6 +13,7 @@
 - **章節頁轉換**：正文排成 Markdown 文件，穿插程式碼、提示框、表格、終端機輸出、圖表等區塊（密度可調）；章節列表變成檔案樹，支援上下篇與檔案篩選。
 - **原始碼檢視**：`Esc` 一鍵切換到一份完整的 TypeScript 原始碼畫面，不含任何小說文字。
 - **分頁偽裝**：從頁面載入一開始就替換分頁標題與 favicon，原標題不會閃出來。
+- **所有頁面都蓋上**：書頁、搜尋結果、分類與首頁改顯示通用的 repo 列表，不露出原網站；可從這裡搜尋，或按 `Alt+Shift+B` 看原頁。
 - **跨站搜尋**：`Ctrl+K` 同時搜尋所有支援的網站，同一本書合成一列並顯示來源數，點選直接進入第一章的轉換頁面。
 - **行為一致**：轉換畫面顯示時，原網站自己的滾輪翻頁、鍵盤快捷鍵等行為會被攔下，各網站操作方式相同。
 
@@ -91,7 +92,10 @@ npm run verify   # oxlint → oxfmt --check → tsc (checkJs) → build
 | `typecheck`               | `tsc` 以 JSDoc 型別檢查 `src/`（不輸出）                                            |
 | `build`                   | rolldown 打包 `src/main.js` 成單檔，header 依 `package.json` 版本產生後輸出 `dist/` |
 | `verify`                  | 依序執行以上四步                                                                    |
+| `dev`                     | 監看變更自動重建，並打開手動測試入口頁（見下方）                                    |
 | `changeset`               | 新增一筆給使用者看的變更說明（見下方「發版」）                                      |
+
+手動測試：`npm run dev` 會監看變更自動重建，並打開 `http://localhost:5175` 測試入口頁，列出各支援網站的測試連結、dev 腳本是否在執行、最新建置時間。第一次依入口頁設定：到 `chrome://extensions` 開啟 Tampermonkey 的「允許存取檔案網址」、安裝 dev 載入器、測試期間停用正式版腳本。之後每次重建完重新整理分頁即可。
 
 Git hooks（husky，`npm ci` 時自動安裝）：pre-commit 檢查 staged 檔的格式與 lint；commit-msg 檢查訊息格式（`<type>: <主旨>`，不加 scope 與 trailer，訊息一律英文）；pre-push 執行 `npm run verify`，與 CI 相同。
 
@@ -122,9 +126,9 @@ scripts/
   build.mjs        rolldown 打包，輸出 .user.js 與只含 header 的 .meta.js
   header.mjs       @match / @connect / @grant 等 metadata（新增網站要改這裡）
 src/
-  main.js          啟動：判斷網站與章節頁、接管分頁、渲染
+  main.js          啟動：判斷網站與頁面種類、接管分頁、渲染
   sites/           每個網站一個 adapter：判斷章節頁、解析正文 / 目錄、搜尋、找第一章
-  render/          文件頁、Markdown 混入區塊、程式碼上色
+  render/          文件頁、其他頁的覆蓋畫面、Markdown 混入區塊、程式碼上色
   search/          跨站搜尋、同書分組、搜尋浮層
   fake/            偽裝用的主題、程式碼、表格等素材
   shield.js        攔下原網站的捲動 / 滾輪 / 鍵盤事件

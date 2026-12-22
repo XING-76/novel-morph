@@ -18,14 +18,7 @@ export function bindKeys(data, setBoss, filter, guard) {
       if (e.key === 'Escape') t.blur();
       return;
     }
-    if (e.altKey && e.shiftKey && e.code === 'KeyB') {
-      settings.enabled = !settings.enabled;
-      save();
-      html.classList.toggle(`${NS}-on`, settings.enabled);
-      guard.sync();
-      e.preventDefault();
-      return;
-    }
+    if (isRestoreKey(e)) return toggleEnabled(e, guard);
     if (!settings.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') setBoss(!html.classList.contains(`${NS}-boss-on`));
     else if (e.key === 'ArrowLeft' && data.prev) location.href = data.prev;
@@ -40,10 +33,44 @@ export function bindKeys(data, setBoss, filter, guard) {
     e.preventDefault();
     e.stopPropagation();
   };
+  install(onKey);
+}
+
+/** Keys on the cover shown over non-chapter pages: only the theme and the original-page toggle @param {TabGuard} guard */
+export function bindCoverKeys(guard) {
+  /** @param {KeyboardEvent} e */
+  const onKey = (e) => {
+    if (isSearchOpen()) return;
+    const t = /** @type {HTMLElement | null} */ (e.target);
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (isRestoreKey(e)) return toggleEnabled(e, guard);
+    if (!settings.enabled || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== 't' && e.key !== 'T') return;
+    toggleTheme();
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  install(onKey);
+}
+
+/** @param {(e: KeyboardEvent) => void} onKey */
+function install(onKey) {
   // While the page is morphed, shield stops key events at window and calls this handler itself;
   // with the original site restored (Alt+Shift+B) this listener takes over
   document.addEventListener('keydown', onKey, true);
   setShieldKeyHandler(onKey);
+}
+
+/** @param {KeyboardEvent} e */
+const isRestoreKey = (e) => e.altKey && e.shiftKey && e.code === 'KeyB';
+
+/** Alt+Shift+B: switch between the morphed view and the original site @param {KeyboardEvent} e @param {TabGuard} guard */
+function toggleEnabled(e, guard) {
+  settings.enabled = !settings.enabled;
+  save();
+  html.classList.toggle(`${NS}-on`, settings.enabled);
+  guard.sync();
+  e.preventDefault();
 }
 
 export function toggleTheme() {
