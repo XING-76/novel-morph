@@ -13,6 +13,7 @@ A userscript that morphs web-novel chapter pages into a code-repository style do
 ## Features
 
 - **Chapter → docs page** — the chapter text is laid out as a Markdown document with code blocks, callouts, tables, terminal output and charts mixed in (density adjustable); the table of contents becomes a file tree with prev / next navigation and a file filter.
+- **Instant chapter changes** — on czbooks and haodoo the neighbouring chapters are fetched in the background, so `←` / `→`, prev / next and the file tree switch chapters without reloading the page (back / forward work as usual). hetubook keeps full page loads because its text is rearranged by the site's own script.
 - **Code view** — `Esc` switches to a complete TypeScript source file that contains no novel text.
 - **Tab title & favicon** — replaced from the moment the page starts loading, so the original title never flashes.
 - **Book page → repository root** — the book page becomes a file list whose `docs/` folder holds one file per chapter, with a generated README and the book's title and author in the About column; click a file to open that chapter, `/` filters the files.
@@ -120,12 +121,13 @@ scripts/
   header.mjs       userscript metadata (@match / @connect / @grant…)
 src/
   main.js          boot: detect site and page kind, take over the tab, render
+  nav.js           preload neighbouring chapters and switch chapters in place
   sites/           one adapter per site: chapter detection, text / TOC parsing, search, first chapter
   skins/           one folder per look; repo/ = docs page, repository root for book pages, cover for other pages, its styles and tab titles
   render/          Markdown filler blocks and syntax highlighting shared by every look
   search/          cross-site search, grouping, search overlay
   fake/            topics, code, tables and other filler material
-  shield.js        keeps the site's scroll / wheel / key handlers out while morphed
+  shield.js        keeps the site's scroll / wheel / key / link-click handlers out while morphed
   tab-guard.js     tab title and favicon takeover
   style.js         look-independent styles (hiding the original page, search overlay)
 ```

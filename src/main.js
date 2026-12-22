@@ -2,6 +2,7 @@ import { NS, html, settings } from './core.js';
 import { injectStyle } from './style.js';
 import { createTabGuard } from './tab-guard.js';
 import { currentSkin } from './skins/index.js';
+import { createChapterNav } from './nav.js';
 import { siteOf } from './sites/index.js';
 import { getText } from './net.js';
 import { installSearchHotkey } from './search/overlay.js';
@@ -10,6 +11,7 @@ import { safeJSON } from './util.js';
 
 /** @typedef {import('./types.js').SiteAdapter} SiteAdapter */
 /** @typedef {import('./types.js').TocItem} TocItem */
+/** @typedef {import('./types.js').ParsedChapter} ParsedChapter */
 
 const skin = currentSkin();
 
@@ -53,16 +55,27 @@ function bootChapter(site, url) {
     guard.stop();
   };
 
+  /**
+   * Parsed chapter → render data. The file tree numbers chapters by TOC position when the site needs the TOC;
+   * otherwise by the number in the URL (`fallback` when neither tells)
+   * @param {URL} u @param {ParsedChapter} parsed @param {TocItem[] | null} list @param {number} [fallback]
+   */
+  const toChapter = (u, parsed, list, fallback = site.chapterNumber(u, list) ?? 0) => {
+    const tocIndex = site.needsToc ? site.chapterNumber(u, list) : null;
+    const chapterNumber = site.needsToc ? (tocIndex ?? fallback) : fallback;
+    return { ...parsed, chapterNumber, indexUrl, tocIndex };
+  };
+
   onDomReady(async () => {
     try {
       await site.ready?.(document);
       const list = site.needsToc ? await toc.catch(() => null) : null;
       const parsed = site.parseChapter(document, url, list);
       if (!parsed || !parsed.lines.length) return giveUp();
-      const tocIndex = site.needsToc ? site.chapterNumber(url, list) : null;
-      const chapterNumber = site.needsToc ? (tocIndex ?? guess) : guess;
-      guard.set(skin.title({ view: 'chapter', indexUrl, n: chapterNumber }));
-      skin.chapter({ ...parsed, chapterNumber, indexUrl, tocIndex }, toc, guard);
+      const data = toChapter(url, parsed, list, guess);
+      guard.set(skin.title({ view: 'chapter', indexUrl, n: data.chapterNumber }));
+      skin.chapter(data, toc, guard);
+      if (site.canPreload) createChapterNav({ site, skin, guard, indexUrl, toc, toChapter }).started(data);
     } catch (err) {
       console.warn('[ndb]', err);
       giveUp();
